@@ -44,7 +44,7 @@ export default function App() {
       setNoveltyLevel(selectedNovelty)
       setStep('swipe')
     } catch (e) {
-      setError('Could not load places. Please try again.')
+      setError(`Could not load places: ${e.message}`)
     } finally {
       setLoading(false)
     }

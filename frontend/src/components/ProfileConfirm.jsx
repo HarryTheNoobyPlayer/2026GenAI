@@ -63,7 +63,9 @@ export default function ProfileConfirm({ profile, onConfirm, onBack, loading }) 
   const [noveltyLevel, setNoveltyLevel] = useState('medium')
 
   function update(field, value) {
-    setEdited((p) => ({ ...p, [field]: value || null }))
+    // Don't coerce arrays to null — only coerce empty strings
+    const coerced = Array.isArray(value) ? value : (value || null)
+    setEdited((p) => ({ ...p, [field]: coerced }))
   }
 
   function handleSubmit(e) {
