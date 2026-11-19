@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+dist/
+.vite/
+*.db
+*.sqlite
+.DS_Store
+.osm_cache/
