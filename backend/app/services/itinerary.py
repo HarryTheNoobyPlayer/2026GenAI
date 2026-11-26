@@ -1,7 +1,16 @@
+"""
+Itinerary builder: kept places -> day-by-day timed schedule (LLM step 6).
+
+Output goes through chat_json(); a reply that does not build an
+ItineraryResponse, or that schedules a place the user did not keep, is
+rejected and retried once.
+"""
 import json
 import logging
-from app.models.schemas import TripProfile, Place, PlaceSlot, ItineraryDay, ItineraryResponse
-from app.services.llm_client import get_client, clean_response, LLM_MODEL, LLM_EXTRA_KWARGS
+from typing import Any, Callable
+
+from app.models.schemas import TripProfile, Place, ItineraryResponse
+from app.services.llm_client import chat_json
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +30,7 @@ For each day provide:
   tips       (one practical sentence: transport advice, what to bring, best time to arrive, etc.)
 
 Each place object must have:
-  name        (string, exactly as given)
+  name        (string, copied exactly from kept_places; never add other places)
   start_time  (string, e.g. "09:00")
   end_time    (string, e.g. "11:00")
   notes       (string, one short sentence: what to do or see there)
@@ -48,6 +57,43 @@ No markdown, no explanation.
 """
 
 
+def _norm(name: str) -> str:
+    return " ".join(name.split()).casefold()
+
+
+def _make_validator(profile: TripProfile, kept_places: list[Place]) -> Callable[[Any], ItineraryResponse]:
+    canonical = {_norm(p.name): p.name for p in kept_places}
+
+    def validate(data: Any) -> ItineraryResponse:
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object with destination, days and summary")
+        data = dict(data)
+        data.setdefault("destination", profile.destination)
+        data.setdefault("summary", "")
+        days = data.get("days")
+        if not isinstance(days, list) or not days:
+            raise ValueError("'days' must be a non-empty list")
+        data["days"] = [{"tips": "", **d} if isinstance(d, dict) else d for d in days]
+        itinerary = ItineraryResponse.model_validate(data)
+
+        unknown = []
+        for day in itinerary.days:
+            for slot in day.places:
+                match = canonical.get(_norm(slot.name))
+                if match is None:
+                    unknown.append(slot.name)
+                else:
+                    slot.name = match  # tolerate case/whitespace drift, return the exact kept name
+        if unknown:
+            raise ValueError(
+                f"these places were not in kept_places: {unknown}. "
+                f"Use only these names, exactly as given: {sorted(canonical.values())}"
+            )
+        return itinerary
+
+    return validate
+
+
 def build_itinerary(profile: TripProfile, kept_places: list[Place]) -> ItineraryResponse:
     if not kept_places:
         return ItineraryResponse(
@@ -64,31 +110,12 @@ def build_itinerary(profile: TripProfile, kept_places: list[Place]) -> Itinerary
         ],
     })
 
-    response = get_client().chat.completions.create(
-        model=LLM_MODEL,
-        messages=[
-            {"role": "system", "content": ITINERARY_SYSTEM},
-            {"role": "user", "content": prompt},
-        ],
+    return chat_json(
+        ITINERARY_SYSTEM,
+        prompt,
+        validate=_make_validator(profile, kept_places),
+        tag="itinerary",
         temperature=0.4,
         max_tokens=1500,
-        **LLM_EXTRA_KWARGS,
-    )
-
-    raw = response.choices[0].message.content.strip()
-    logger.info("Itinerary raw response: %s", raw[:300])
-    data = json.loads(clean_response(raw))
-
-    return ItineraryResponse(
-        destination=data.get("destination", profile.destination),
-        days=[
-            ItineraryDay(
-                day=d["day"],
-                theme=d["theme"],
-                places=[PlaceSlot(**slot) for slot in d.get("places", [])],
-                tips=d.get("tips", ""),
-            )
-            for d in data.get("days", [])
-        ],
-        summary=data.get("summary", ""),
+        json_mode=True,
     )

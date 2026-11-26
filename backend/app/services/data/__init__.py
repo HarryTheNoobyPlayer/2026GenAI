@@ -2,12 +2,13 @@
 Data source router.
 
 Set DATA_SOURCE in .env to choose the pool backend:
-  mock   — hardcoded places (default, no API keys needed)
-  osm    — live Overpass API fetch
+  mock      — hardcoded Amsterdam places (default, no network needed)
+  osm       — Nominatim search, ~16 requests per city (rate-limited)
+  overpass  — one Overpass query per city, all named POIs (recommended)
 
 Adding a new source:
   1. Create services/data/<name>.py with get_candidate_pool(profile) -> list[dict]
-  2. Register it in the _SOURCES dict below
+  2. Register it below
   3. Set DATA_SOURCE=<name> in .env
 """
 import os
@@ -17,7 +18,9 @@ _SOURCE = os.environ.get("DATA_SOURCE", "mock")
 
 
 def get_candidate_pool(profile: TripProfile) -> list[dict]:
-    if _SOURCE == "osm":
+    if _SOURCE == "overpass":
+        from app.services.data.overpass_pool import get_candidate_pool as _get
+    elif _SOURCE == "osm":
         from app.services.data.osm_pool import get_candidate_pool as _get
     else:
         from app.services.data.mock_pool import get_candidate_pool as _get

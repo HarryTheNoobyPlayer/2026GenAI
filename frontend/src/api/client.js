@@ -1,8 +1,8 @@
 const BASE = '/api'
 
-async function post(path, body) {
+async function post(path, body, timeoutMs = 30000) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 30000)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const res = await fetch(`${BASE}${path}`, {
       method: 'POST',
@@ -22,8 +22,9 @@ async function post(path, body) {
 
 export const interpretRequest = (text) => post('/interpret', { text })
 
+// Longer timeout: the first request for a new city fetches its places (~15-60 s), then it's cached.
 export const fetchCards = (profile, noveltyLevel = 'medium', count = 5) =>
-  post('/cards', { profile, novelty_level: noveltyLevel, count })
+  post('/cards', { profile, novelty_level: noveltyLevel, count }, 120000)
 
 export const buildItinerary = (profile, keptPlaces) =>
   post('/itinerary', { profile, kept_places: keptPlaces })

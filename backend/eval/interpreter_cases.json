@@ -1,0 +1,275 @@
+{
+  "_meta": {
+    "status": "DRAFT: labels written by Claude, to be reviewed and agreed by the team before reporting B3",
+    "fields": "destination, dates, budget_per_day, distance_km, activity_type, travel_style, extra_wishes, companion_type, indoor_outdoor, time_of_day (constraint_count is computed in code and not labelled)",
+    "conventions": [
+      "Every case lists all 10 fields. Unstated fields are null (or [] for lists).",
+      "A value may be {\"any_of\": [...]} when several readings are defensible; null may be one of them.",
+      "{\"unstated\": true} marks a required field the user never gave (dates): blank or a placeholder such as 'not specified' counts as correct.",
+      "budget_per_day is euros per day: totals are divided by the number of days, other currencies accept the face value or the euro equivalent.",
+      "Matching (eval/metrics.py): destination/dates must contain every label word; activity_type/travel_style/extra_wishes match if either side's words contain the other's; numbers within 10% (min 0.5); lists as sets; companion_type exact."
+    ],
+    "review_questions": [
+      "Should implied values count (e.g. 'late-night izakayas' -> time_of_day evening)? Currently accepted but not required.",
+      "Should an inferred companion_type from 'I' (solo) be wrong? Currently null is required unless the text says alone/solo."
+    ]
+  },
+  "cases": [
+    {
+      "id": "amsterdam_museums",
+      "text": "I'm spending 3 days in Amsterdam in December and I love museums. Budget is around 80 euros a day.",
+      "expected": {
+        "destination": "Amsterdam",
+        "dates": "3 days in December",
+        "budget_per_day": 80,
+        "distance_km": null,
+        "activity_type": "museums",
+        "travel_style": null,
+        "extra_wishes": null,
+        "companion_type": null,
+        "indoor_outdoor": [],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "lisbon_couple_food",
+      "text": "Weekend in Lisbon with my girlfriend. We're into food and want relaxed evenings, nothing too touristy.",
+      "expected": {
+        "destination": "Lisbon",
+        "dates": "weekend",
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": "food",
+        "travel_style": "relaxed",
+        "extra_wishes": {"any_of": [null, "touristy", "tourist", "off the beaten path", "local"]},
+        "companion_type": "couple",
+        "indoor_outdoor": [],
+        "time_of_day": ["evening"]
+      }
+    },
+    {
+      "id": "copenhagen_family_outdoor",
+      "text": "Taking the kids (8 and 11) to Copenhagen for 4 days in July. Mostly outdoor stuff like parks and playgrounds, and nothing more than 5 km from the centre.",
+      "expected": {
+        "destination": "Copenhagen",
+        "dates": "4 days in July",
+        "budget_per_day": null,
+        "distance_km": 5,
+        "activity_type": {"any_of": ["parks", "playgrounds", "outdoor"]},
+        "travel_style": null,
+        "extra_wishes": {"any_of": [null, "kid", "child", "8 and 11", "playground"]},
+        "companion_type": "family",
+        "indoor_outdoor": ["outdoor"],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "tokyo_solo_street_food",
+      "text": "Solo trip to Tokyo, 5 days in April. I'm an adventurous eater and want to explore street food and late-night izakayas. Max 100 euros a day.",
+      "expected": {
+        "destination": "Tokyo",
+        "dates": "5 days in April",
+        "budget_per_day": 100,
+        "distance_km": null,
+        "activity_type": {"any_of": ["street food", "izakaya"]},
+        "travel_style": "adventurous",
+        "extra_wishes": {"any_of": [null, "izakaya", "late night"]},
+        "companion_type": "solo",
+        "indoor_outdoor": [],
+        "time_of_day": {"any_of": [["evening"], []]}
+      }
+    },
+    {
+      "id": "berlin_friends_street_art",
+      "text": "Berlin, 2 days next month, me and three friends. We want street art, techno clubs and cheap beer. Doesn't matter if it's far from the centre.",
+      "expected": {
+        "destination": "Berlin",
+        "dates": "2 days next month",
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": {"any_of": ["street art", "nightlife", "club", "techno"]},
+        "travel_style": {"any_of": [null, "budget", "cheap", "alternative"]},
+        "extra_wishes": {"any_of": [null, "cheap beer", "techno", "club"]},
+        "companion_type": "group",
+        "indoor_outdoor": [],
+        "time_of_day": {"any_of": [[], ["evening"]]}
+      }
+    },
+    {
+      "id": "paris_vague",
+      "text": "Something chill in Paris.",
+      "expected": {
+        "destination": "Paris",
+        "dates": {"unstated": true},
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": null,
+        "travel_style": {"any_of": ["chill", "relaxed", "laid back"]},
+        "extra_wishes": null,
+        "companion_type": null,
+        "indoor_outdoor": [],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "rome_couple_history",
+      "text": "Rome for a week in October with my husband. We love history and ancient ruins, prefer mornings before it gets hot, and my knees aren't great so not too much walking. About €150/day.",
+      "expected": {
+        "destination": "Rome",
+        "dates": {"any_of": ["a week in October", "7 days in October"]},
+        "budget_per_day": 150,
+        "distance_km": null,
+        "activity_type": {"any_of": ["history", "ruins", "historical sites", "ancient"]},
+        "travel_style": {"any_of": [null, "relaxed", "slow"]},
+        "extra_wishes": {"any_of": ["walking", "knee", "mobility"]},
+        "companion_type": "couple",
+        "indoor_outdoor": [],
+        "time_of_day": ["morning"]
+      }
+    },
+    {
+      "id": "barcelona_beach_tapas",
+      "text": "Barcelona, 3 days in May, €450 budget for the whole trip. Beaches and outdoor stuff in the afternoon, tapas in the evening, staying within 3km of the Gothic Quarter.",
+      "expected": {
+        "destination": "Barcelona",
+        "dates": "3 days in May",
+        "budget_per_day": 150,
+        "distance_km": 3,
+        "activity_type": {"any_of": ["beaches", "tapas", "outdoor", "food"]},
+        "travel_style": null,
+        "extra_wishes": {"any_of": [null, "tapas", "gothic quarter"]},
+        "companion_type": null,
+        "indoor_outdoor": ["outdoor"],
+        "time_of_day": ["afternoon", "evening"]
+      }
+    },
+    {
+      "id": "london_rainy_parents",
+      "text": "Rainy day plans in London for tomorrow, indoor only. I'm with my parents who are in their 70s. Budget about £60 each.",
+      "expected": {
+        "destination": "London",
+        "dates": {"any_of": ["tomorrow", "1 day"]},
+        "budget_per_day": {"any_of": [60, 70]},
+        "distance_km": null,
+        "activity_type": {"any_of": [null, "indoor"]},
+        "travel_style": {"any_of": [null, "relaxed"]},
+        "extra_wishes": {"any_of": [null, "70s", "elderly", "senior", "accessible", "rainy", "rain", "parents"]},
+        "companion_type": "family",
+        "indoor_outdoor": ["indoor"],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "prague_couple_music",
+      "text": "Going to Prague with my partner for 4 nights in March. Interested in classical music and old architecture, mainly evenings.",
+      "expected": {
+        "destination": "Prague",
+        "dates": "4 nights in March",
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": {"any_of": ["classical music", "architecture", "music"]},
+        "travel_style": null,
+        "extra_wishes": {"any_of": [null, "architecture", "classical music"]},
+        "companion_type": "couple",
+        "indoor_outdoor": [],
+        "time_of_day": ["evening"]
+      }
+    },
+    {
+      "id": "krakow_day_trip_bars",
+      "text": "Kraków day trip on Saturday. I want to see quirky local bars and cafés, max 2 km from the old town, spending under 40 euros.",
+      "expected": {
+        "destination": "Kraków",
+        "dates": {"any_of": ["saturday", "day trip", "1 day"]},
+        "budget_per_day": 40,
+        "distance_km": 2,
+        "activity_type": {"any_of": ["bars", "cafes"]},
+        "travel_style": {"any_of": [null, "quirky", "local"]},
+        "extra_wishes": {"any_of": [null, "quirky", "local", "old town"]},
+        "companion_type": null,
+        "indoor_outdoor": [],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "vienna_family_christmas",
+      "text": "Need ideas for Vienna - family of five, 3 days around Christmas, the kids love science museums and Christmas markets.",
+      "expected": {
+        "destination": "Vienna",
+        "dates": {"any_of": ["3 days around Christmas", "3 days in December"]},
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": {"any_of": ["science museums", "museums", "christmas markets"]},
+        "travel_style": null,
+        "extra_wishes": {"any_of": [null, "christmas markets", "family of five", "kids", "science"]},
+        "companion_type": "family",
+        "indoor_outdoor": [],
+        "time_of_day": []
+      }
+    },
+    {
+      "id": "santorini_honeymoon",
+      "text": "Honeymoon in Santorini, 6 days in September. Romantic sunsets, wine tasting, luxury vibe, no budget limit.",
+      "expected": {
+        "destination": "Santorini",
+        "dates": "6 days in September",
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": {"any_of": ["wine tasting", "sunsets", "wine"]},
+        "travel_style": {"any_of": ["luxury", "romantic"]},
+        "extra_wishes": {"any_of": [null, "honeymoon", "sunset", "romantic", "no budget limit"]},
+        "companion_type": "couple",
+        "indoor_outdoor": [],
+        "time_of_day": {"any_of": [[], ["evening"]]}
+      }
+    },
+    {
+      "id": "edinburgh_solo_festival",
+      "text": "Edinburgh, 2 days in August during the festival. Travelling alone, love comedy shows and hiking up Arthur's Seat early in the morning. Keep it under 70 euros a day and walkable, max 4 km.",
+      "expected": {
+        "destination": "Edinburgh",
+        "dates": "2 days in August",
+        "budget_per_day": 70,
+        "distance_km": 4,
+        "activity_type": {"any_of": ["comedy", "hiking"]},
+        "travel_style": {"any_of": [null, "active", "adventurous", "walkable"]},
+        "extra_wishes": {"any_of": [null, "festival", "arthur's seat", "walkable", "hiking"]},
+        "companion_type": "solo",
+        "indoor_outdoor": {"any_of": [[], ["indoor", "outdoor"]]},
+        "time_of_day": {"any_of": [["morning"], ["morning", "evening"]]}
+      }
+    },
+    {
+      "id": "amsterdam_bachelor_group",
+      "text": "Amsterdam next weekend, group of 6 for a bachelor party. We want boat tours and nightlife: outdoor stuff during the day and bars at night. Around 120 per person per day.",
+      "expected": {
+        "destination": "Amsterdam",
+        "dates": "weekend",
+        "budget_per_day": 120,
+        "distance_km": null,
+        "activity_type": {"any_of": ["boat tours", "nightlife", "bars"]},
+        "travel_style": {"any_of": [null, "party", "lively", "fun"]},
+        "extra_wishes": {"any_of": [null, "bachelor", "stag"]},
+        "companion_type": "group",
+        "indoor_outdoor": {"any_of": [["indoor", "outdoor"], ["outdoor"]]},
+        "time_of_day": {"any_of": [["afternoon", "evening"], ["morning", "afternoon", "evening"]]}
+      }
+    },
+    {
+      "id": "porto_vague",
+      "text": "Any tips for Porto?",
+      "expected": {
+        "destination": "Porto",
+        "dates": {"unstated": true},
+        "budget_per_day": null,
+        "distance_km": null,
+        "activity_type": null,
+        "travel_style": null,
+        "extra_wishes": null,
+        "companion_type": null,
+        "indoor_outdoor": [],
+        "time_of_day": []
+      }
+    }
+  ]
+}
