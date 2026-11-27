@@ -77,6 +77,17 @@ def test_all_suites_fake(tmp_path):
     assert data["checks"] and all({"suite", "check", "value", "target", "pass"} <= set(c) for c in data["checks"])
 
 
+def test_calibration_with_embedding_fake(tmp_path):
+    data = run_eval(tmp_path, "--suite", "calibration", "--vs-repeats", "1", "--rs-runs", "3", "--embedding")
+
+    emb = data["suites"]["calibration"]["embedding"]
+    assert emb["error"] is None and (emb["model"], emb["reference"]) == ("fake-embed", "centroid")
+    for key in ("spearman_vs_vs_novelty", "spearman_vs_rs_novelty"):
+        assert emb[key]["n"] == 15 and -1.0 <= emb[key]["rho"] <= 1.0
+    places = data["suites"]["calibration"]["places"]
+    assert all(0.0 <= row["embedding_novelty"] <= 1.0 for row in places.values())
+
+
 def test_failed_calls_are_counted_not_fatal(tmp_path):
     data = run_eval(tmp_path, "--suite", "interpreter", "--fake-invalid-rate", "1.0")
 

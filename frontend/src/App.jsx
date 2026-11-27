@@ -1,26 +1,49 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar, { StepDots } from './components/Navbar'
 import Landing from './components/Landing'
 import TripInput from './components/TripInput'
 import ProfileConfirm from './components/ProfileConfirm'
 import SwipeDeck from './components/SwipeDeck'
+import RateCards from './components/RateCards'
 import Itinerary from './components/Itinerary'
+import Admin from './components/Admin'
 import PageTransition from './components/PageTransition'
 import { interpretRequest, fetchCards, buildItinerary } from './api/client'
 
-const STEPS = ['landing', 'input', 'confirm', 'swipe', 'itinerary']
+const STEPS = ['landing', 'input', 'confirm', 'swipe', 'rate', 'itinerary']
 
+// The research panel lives at /#admin; participants never get a link to it.
 export default function App() {
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  if (hash === '#admin') {
+    return (
+      <>
+        <Navbar />
+        <Admin />
+      </>
+    )
+  }
+  return <Study />
+}
+
+function Study() {
   const [step, setStep] = useState('landing')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [profile, setProfile] = useState(null)
   const [session, setSession] = useState(null)
   const [cards, setCards] = useState([])
-  const [noveltyLevel, setNoveltyLevel] = useState('medium')
+  const [kept, setKept] = useState([])
   const [itinerary, setItinerary] = useState(null)
 
   async function handleInterpret(text) {
+    if (loading) return
     setLoading(true)
     setError(null)
     try {
@@ -34,14 +57,15 @@ export default function App() {
     }
   }
 
-  async function handleConfirm(editedProfile, selectedNovelty) {
+  async function handleConfirm(editedProfile) {
+    if (loading) return // one deck (= one logged session) per confirm, even on a double click
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchCards(editedProfile, selectedNovelty, 10)
+      const result = await fetchCards(editedProfile, 9)
+      setProfile(editedProfile)
       setSession(result.session_id)
       setCards(result.cards)
-      setNoveltyLevel(selectedNovelty)
       setStep('swipe')
     } catch (e) {
       setError(`Could not load places: ${e.message}`)
@@ -50,11 +74,16 @@ export default function App() {
     }
   }
 
-  async function handleSwipeDone(keptCards) {
+  function handleSwipeDone(keptCards) {
+    setKept(keptCards)
+    setStep('rate')
+  }
+
+  async function handleRatingsDone() {
     setLoading(true)
     setError(null)
     try {
-      const result = await buildItinerary(profile, keptCards)
+      const result = await buildItinerary(profile, kept)
       setItinerary(result)
       setStep('itinerary')
     } catch (e) {
@@ -68,6 +97,7 @@ export default function App() {
     setProfile(null)
     setSession(null)
     setCards([])
+    setKept([])
     setItinerary(null)
     setStep('landing')
   }
@@ -105,9 +135,12 @@ export default function App() {
           <SwipeDeck
             sessionId={session}
             cards={cards}
-            noveltyLevel={noveltyLevel}
             onDone={handleSwipeDone}
           />
+        )}
+
+        {step === 'rate' && (
+          <RateCards sessionId={session} cards={cards} onDone={handleRatingsDone} />
         )}
 
         {step === 'itinerary' && (

@@ -59,13 +59,14 @@ _DISABLE_THINKING = os.environ.get("LLM_DISABLE_THINKING", "1") != "0"
 # Extra kwargs passed to every chat completion call.
 LLM_EXTRA_KWARGS: dict = {}
 # Reasoning tokens count against max_tokens: with thinking on, short JSON replies
-# come back empty (finish_reason=length). Groq (Qwen) and OpenCode Go accept "none".
+# come back empty (finish_reason=length). Groq (Qwen), OpenCode Go and Ollama accept "none".
 if _DISABLE_THINKING and (
-    (LLM_PROVIDER == "groq" and "qwen" in LLM_MODEL.lower()) or LLM_PROVIDER == "opencode-go"
+    (LLM_PROVIDER in ("groq", "ollama") and "qwen" in LLM_MODEL.lower()) or LLM_PROVIDER == "opencode-go"
 ):
     LLM_EXTRA_KWARGS["reasoning_effort"] = "none"
 
-# Ollama's OpenAI endpoint has no reliable thinking switch; Qwen 3 honours /no_think in the prompt.
+# Older Ollama builds ignore reasoning_effort, so Qwen 3 also gets /no_think in the prompt
+# (current builds ignore that suffix and need reasoning_effort; verified on Ollama 0.30.7).
 _NO_THINK_SUFFIX = (
     "\n/no_think"
     if _DISABLE_THINKING and LLM_PROVIDER == "ollama" and "qwen3" in LLM_MODEL.lower()

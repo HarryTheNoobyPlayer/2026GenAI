@@ -14,6 +14,7 @@ from app.routes.interpret import router as interpret_router
 from app.routes.cards import router as cards_router
 from app.routes.swipe import router as swipe_router
 from app.routes.itinerary import router as itinerary_router
+from app.routes.admin import router as admin_router
 
 app = FastAPI(title="Swipe to Discover API", version="0.1.0")
 
@@ -28,6 +29,7 @@ app.include_router(interpret_router)
 app.include_router(cards_router)
 app.include_router(swipe_router)
 app.include_router(itinerary_router)
+app.include_router(admin_router)
 
 
 @app.on_event("startup")

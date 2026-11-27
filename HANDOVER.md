@@ -1,5 +1,19 @@
 # Phase 3 Handover — Implementing a Novelty Algorithm
 
+> **Status (November 2026).** Strategies 1 and 2 are implemented and registered
+> (`verbalised_sampling`, `repeated_sampling`), with shared banding in `banding.py`.
+> Strategy 3 (embedding distance) exists as an **eval-only** signal
+> (`python -m eval.run_eval --suite calibration --embedding`), not as a live strategy,
+> because it measures a different construct. Strategies 4 and 5 are deliberately not
+> built: the novelty–appeal trade-off is the thing the study measures (analyse it post
+> hoc from the ratings), and a bandit would break the balanced measurement mix.
+>
+> The measurement-phase deck is in place: `POST /cards` defaults to
+> `novelty_level: "mixed"` (even low/medium/high split, shuffled), the UI no longer lets
+> the user pick or see a level, and every shown card gets an appeal / surprise /
+> already-knew rating. The provider switch below is now `LLM_PROVIDER` in `.env`
+> (`groq | ollama | opencode-go`); no code change is needed.
+
 This document is for the developer taking over Phase 3. It explains exactly where to plug in a real novelty strategy to replace the current LLM placeholder, what the interface contract is, and what the research design expects.
 
 ---
@@ -260,4 +274,4 @@ corr, p = spearmanr(scores, surprises)
 - [ ] `B2. Novelty check` — verify `novelty_score` correlates positively with surprise in a pilot
 - [ ] `B3. Interpreter accuracy` — label 10–20 requests and check field accuracy
 - [ ] Google Places billing enabled (for `B1. Constraint compliance`)
-- [ ] Novelty level fixed at equal split (33/33/33) for measurement phase
+- [x] Novelty level fixed at equal split (33/33/33) for measurement phase

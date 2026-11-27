@@ -285,6 +285,60 @@ _STYLE_HINTS: dict[str, list[str]] = {
 }
 
 
+# What travellers say -> the category / tag words it should also match.
+_ACTIVITY_SYNONYMS: dict[str, list[str]] = {
+    "art":        ["museum", "gallery", "street art", "arts centre"],
+    "history":    ["museum", "attraction"],
+    "culture":    ["cultural", "museum", "theatre"],
+    "restaurant": ["food"],
+    "eating":     ["food"],
+    "dining":     ["food"],
+    "cuisine":    ["food"],
+    "drink":      ["bar", "pub"],
+    "nightlife":  ["bar", "pub", "nightclub"],
+    "nature":     ["outdoor", "park", "garden"],
+    "hiking":     ["outdoor", "park"],
+    "walking":    ["outdoor", "park", "garden"],
+    "shopping":   ["market"],
+    "sightseeing": ["attraction", "viewpoint"],
+    "view":       ["viewpoint"],
+}
+_ACTIVITY_STOPWORDS = {"and", "or", "the", "a", "an", "of", "in", "with", "to", "for", "some", "local", "good", "best"}
+
+
+def _singular(word: str) -> str:
+    """"museums" -> "museum", "galleries" -> "gallery"; leaves "glass" alone."""
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith("s") and not word.endswith("ss") and len(word) > 3:
+        return word[:-1]
+    return word
+
+
+def _matches(place: dict, terms: list[str]) -> bool:
+    fields = [place["category"].lower(), *(t.lower() for t in place["tags"])]
+    return any(term in field for term in terms for field in fields)
+
+
+def _activity_phrase(activity: str) -> list[str]:
+    """The request as one phrase, singular: "Street art" -> ["street art"]."""
+    phrase = " ".join(_singular(w) for w in activity.lower().replace(",", " ").split())
+    return [phrase] if phrase else []
+
+
+def _activity_terms(activity: str) -> list[str]:
+    """Every word of the request (singular, no filler words) plus its synonyms."""
+    terms: list[str] = []
+    for raw in activity.lower().replace(",", " ").replace("/", " ").split():
+        word = _singular(raw)
+        if len(word) < 3 or word in _ACTIVITY_STOPWORDS:
+            continue
+        for term in (word, *_ACTIVITY_SYNONYMS.get(word, []), *_ACTIVITY_SYNONYMS.get(raw, [])):
+            if term not in terms:
+                terms.append(term)
+    return terms
+
+
 def _relevance_score(place: dict, profile: "TripProfile") -> float:
     score = 0.0
     category = place["category"].lower()
@@ -292,12 +346,12 @@ def _relevance_score(place: dict, profile: "TripProfile") -> float:
     name = place["name"].lower()
     searchable = {category} | tags | set(name.split())
 
-    # Activity type — strongest signal (weight 3)
+    # Activity type — strongest signal (weight 3; 4 when the whole phrase matches)
     if profile.activity_type:
-        for keyword in profile.activity_type.lower().replace(",", " ").split():
-            if any(keyword in s for s in searchable):
-                score += 3.0
-                break
+        if _matches(place, _activity_phrase(profile.activity_type)):
+            score += 4.0
+        elif _matches(place, _activity_terms(profile.activity_type)):
+            score += 3.0
 
     # Companion type hints (weight 1)
     if profile.companion_type:
@@ -365,11 +419,13 @@ OUTDOOR_CATEGORIES = {"outdoor", "street art", "attraction", "viewpoint"}
 
 def _apply_filters(places: list[dict], profile: TripProfile) -> list[dict]:
     if profile.activity_type:
-        keyword = profile.activity_type.lower()
-        filtered = [
-            p for p in places
-            if keyword in p["category"] or any(keyword in t for t in p["tags"])
-        ]
+        # The whole phrase first ("street art"); if nothing carries it, any of its
+        # words or their synonyms ("museums and food", "nightlife").
+        filtered = [p for p in places if _matches(p, _activity_phrase(profile.activity_type))]
+        if not filtered:
+            filtered = [p for p in places if _matches(p, _activity_terms(profile.activity_type))]
+        if not filtered:
+            logger.warning("activity_type %r matches no place; filter skipped", profile.activity_type)
         places = filtered if filtered else places
 
     if profile.indoor_outdoor and len(profile.indoor_outdoor) == 1:

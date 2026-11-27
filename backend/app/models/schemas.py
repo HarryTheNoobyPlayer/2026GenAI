@@ -43,8 +43,10 @@ class Place(BaseModel):
 
 class CardsRequest(BaseModel):
     profile: TripProfile
-    novelty_level: Literal["low", "medium", "high"] = "medium"
-    count: int = Field(default=5, ge=1, le=20)
+    # System-assigned, never shown to or chosen by the user. "mixed" (default) is the
+    # measurement-phase deck: count split evenly over low / medium / high, shuffled.
+    novelty_level: Literal["low", "medium", "high", "mixed"] = "mixed"
+    count: int = Field(default=9, ge=1, le=20)
 
 
 class CardsResponse(BaseModel):

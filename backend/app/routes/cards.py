@@ -4,6 +4,8 @@ from app.services.pool_filter import filter_pool
 from app.services.curator import curate
 from app.services.places_verifier import verify_shortlist
 from app.db.queries import save_session, save_cards
+from app.services import data, llm_client, novelty
+from app.services.novelty import banding
 
 router = APIRouter(prefix="/cards", tags=["cards"])
 
@@ -21,7 +23,15 @@ def get_cards(body: CardsRequest) -> CardsResponse:
 
     cards = verify_shortlist(cards, body.profile)
 
-    session_id = save_session(body.profile)
+    session_id = save_session(body.profile, {
+        "pool_size": len(pool),
+        "requested_count": body.count,
+        "novelty_strategy": novelty._STRATEGY,
+        "novelty_banding": banding.BANDING_MODE,
+        "llm_provider": llm_client.LLM_PROVIDER,
+        "llm_model": llm_client.LLM_MODEL,
+        "data_source": data._SOURCE,
+    })
     save_cards(session_id, cards)
 
     return CardsResponse(

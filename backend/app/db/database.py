@@ -10,6 +10,25 @@ def get_conn() -> sqlite3.Connection:
     return conn
 
 
+# Columns added after the first release; init_db() adds them to an existing swipe.db.
+SESSION_META_COLUMNS = {
+    "pool_size": "INTEGER",          # candidates after the hard-constraint filter (A6)
+    "requested_count": "INTEGER",    # cards asked for; delivered / requested = fill rate (A6)
+    "novelty_strategy": "TEXT",
+    "novelty_banding": "TEXT",
+    "llm_provider": "TEXT",
+    "llm_model": "TEXT",
+    "data_source": "TEXT",
+}
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    existing = {row["name"] for row in conn.execute("PRAGMA table_info(sessions)")}
+    for column, sql_type in SESSION_META_COLUMNS.items():
+        if column not in existing:
+            conn.execute(f"ALTER TABLE sessions ADD COLUMN {column} {sql_type}")
+
+
 def init_db() -> None:
     with get_conn() as conn:
         conn.executescript("""
@@ -52,3 +71,4 @@ def init_db() -> None:
                 FOREIGN KEY (session_id) REFERENCES sessions(session_id)
             );
         """)
+        _migrate(conn)

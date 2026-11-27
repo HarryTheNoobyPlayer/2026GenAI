@@ -68,6 +68,43 @@ def select_band(
     return in_band[:count]
 
 
+def split_count(count: int, rng: random.Random | None = None) -> dict[str, int]:
+    """
+    Split `count` cards evenly over the three levels (the measurement phase's
+    33/33/33 mix). A remainder goes to randomly chosen levels, so no level is
+    favoured across sessions.
+    """
+    if count < 0:
+        raise ValueError(f"count must be >= 0, got {count}")
+    base, extra = divmod(count, len(LEVELS))
+    quota = {level: base for level in LEVELS}
+    for level in (rng or random.Random()).sample(LEVELS, extra):
+        quota[level] += 1
+    return quota
+
+
+def select_mixed(
+    scores: dict[str, float],
+    count: int,
+    mode: str | None = None,
+    rng: random.Random | None = None,
+) -> dict[str, list[str]]:
+    """
+    Band the scored pool once and return {level: place ids} for a balanced deck
+    of `count` cards. A level can come back short if its band is small; it is
+    never padded from another band (fill rate is a KPI).
+    """
+    rng = rng or random.Random()
+    bands = assign_bands(scores, mode, rng)
+    quota = split_count(count, rng)
+    picked: dict[str, list[str]] = {}
+    for level in LEVELS:
+        in_band = [pid for pid, band in bands.items() if band == level]
+        rng.shuffle(in_band)
+        picked[level] = in_band[:quota[level]]
+    return picked
+
+
 def to_places(
     pool_by_id: dict[str, dict],
     ids: list[str],

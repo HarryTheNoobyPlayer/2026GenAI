@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const STEPS = ['landing', 'input', 'confirm', 'swipe', 'itinerary']
+const STEPS = ['landing', 'input', 'confirm', 'swipe', 'rate', 'itinerary']
 
 export default function PageTransition({ step, children }) {
   const [snapshot, setSnapshot] = useState({ step, children })
@@ -37,7 +37,9 @@ export default function PageTransition({ step, children }) {
 
   return (
     <div className={`page-transition pt-${phase} pt-${direction}`}>
-      {snapshot.children}
+      {/* Live children while the step is unchanged, so prop updates (loading, errors) reach the page;
+          the snapshot only during the exit animation. */}
+      {step === snapshot.step ? children : snapshot.children}
     </div>
   )
 }

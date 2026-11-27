@@ -15,6 +15,7 @@ before importing the app, so switch models there or inline:
 LLM_PROVIDER=ollama LLM_MODEL=qwen3:1.7b .venv/bin/python -m eval.run_eval --suite interpreter
 .venv/bin/python -m eval.run_eval --suite curation --strategies llm,verbalised_sampling,repeated_sampling
 .venv/bin/python -m eval.run_eval --suite calibration --vs-repeats 5 --rs-runs 30
+.venv/bin/python -m eval.run_eval --suite calibration --embedding  # also compare with embedding-distance novelty
 .venv/bin/python -m eval.run_eval --pool osm --destination Lisbon   # real OSM pool (network unless cached)
 ```
 
@@ -25,6 +26,7 @@ LLM_PROVIDER=ollama LLM_MODEL=qwen3:1.7b .venv/bin/python -m eval.run_eval --sui
 | `--levels` | `low,medium,high` | novelty levels for curation |
 | `--runs` / `--count` | 20 / 5 | curate() calls per strategy and level / places requested per call |
 | `--vs-repeats` / `--rs-runs` | 3 / 20 | calibration: score_typicality repeats / pick_frequencies runs |
+| `--embedding`, `--embedding-reference` | off, `auto` | calibration: add the embedding-distance signal; reference `preferences`, `centroid` or `auto` |
 | `--pool`, `--destination` | `mock`, Amsterdam | candidate pool (mock is Amsterdam only) |
 | `--seed` | 0 | seeds the fake LLM, calibration shuffles and the baseline curator's shuffle |
 | `--out` | `eval/results/` | one JSON per run: `eval_<timestamp>_<provider>_<model>.json` |
@@ -78,6 +80,12 @@ per strategy and level.
 - Typicality distribution: sd, distinct values, share of the most common value, 5-bin histogram.
   `CLUSTERED` is printed when the per-repeat sd < 0.10 or distinct/n < 0.4, the known small-model risk
   (rank banding still fills bands, but the bands then mean little).
+
+- `--embedding`: Spearman between embedding-distance novelty (`services/novelty/embedding_distance.py`)
+  and VS novelty (1 - typicality) and RS novelty (1 - pick frequency). Informational, no target: it is
+  a different construct (semantic distance, not typicality), so a low rho is a finding, not a failure.
+  The eval profile states no interests, so the reference is the pool centroid. Needs an embedding
+  model (`ollama pull nomic-embed-text`, or set `EMBEDDING_BASE_URL` / `EMBEDDING_MODEL`).
 
 The summary ends with every pass/fail check; the JSON has all of the above plus per-case interpreter
 output, pick counts per place and per-place typicality/frequency for further analysis.

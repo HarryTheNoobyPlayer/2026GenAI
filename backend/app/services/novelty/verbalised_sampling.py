@@ -243,6 +243,11 @@ def score_typicality(
     return scores
 
 
+def novelty_scores(profile: TripProfile, pool: list[dict]) -> dict[str, float]:
+    """{pool place id: novelty in [0, 1]} with novelty = 1 - typicality (one LLM call)."""
+    return {pid: 1.0 - t for pid, t in score_typicality(profile, pool).items()}
+
+
 def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: int) -> list[Place]:
     """
     Score the pool, set novelty = 1 - typicality, and return up to `count` places
@@ -252,8 +257,7 @@ def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: in
     if novelty_level not in LEVELS:
         raise ValueError(f"novelty_level must be one of {LEVELS}, got {novelty_level!r}")
 
-    typicality = score_typicality(profile, pool)
-    novelty = {pid: 1.0 - t for pid, t in typicality.items()}
+    novelty = novelty_scores(profile, pool)
     ids = select_band(novelty, novelty_level, count)
     places = to_places({p["id"]: p for p in pool}, ids, novelty, novelty_level)
     logger.info(

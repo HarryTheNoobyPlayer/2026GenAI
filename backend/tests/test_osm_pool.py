@@ -65,3 +65,48 @@ def test_rate_limit_stops_fetch_after_first_request(tmp_path, monkeypatch):
     monkeypatch.setattr(osm_pool.httpx, "get", fake_get)
     assert osm_pool._fetch_places("Amsterdam") == []
     assert calls == ["Amsterdam"]  # gave up at once, no retries, no category searches
+
+
+# ── Activity-type filter ─────────────────────────────────────────────────────
+
+def _p(pid, category, *tags):
+    return {"id": pid, "name": pid, "category": category, "tags": [category, *tags]}
+
+
+PLACES = [
+    _p("rijks", "museum", "museum"), _p("foam", "museum", "gallery"),
+    _p("dapper", "market", "marketplace"), _p("pizza", "food", "restaurant", "italian"),
+    _p("mural", "street art", "mural"), _p("pub", "bar", "pub"), _p("vondel", "outdoor", "park"),
+    _p("paradiso", "cultural", "arts centre"),
+]
+
+
+def _filtered(activity):
+    from app.models.schemas import TripProfile
+    profile = TripProfile(destination="Amsterdam", dates="3 days", activity_type=activity)
+    return {p["id"] for p in osm_pool._apply_filters(PLACES, profile)}
+
+
+def test_activity_filter_handles_plurals():
+    # "museums" is the interpreter prompt's own example; it used to match nothing and be ignored.
+    assert _filtered("museums") == {"rijks", "foam"}
+    assert _filtered("Museum") == {"rijks", "foam"}
+    assert _filtered("galleries") == {"foam"}
+    assert _filtered("markets") == {"dapper"}
+
+
+def test_activity_filter_phrase_words_and_synonyms():
+    assert _filtered("street art") == {"mural"}                 # whole phrase wins over its words
+    assert _filtered("museums and food") == {"rijks", "foam", "pizza"}
+    assert _filtered("nightlife") == {"pub"}
+    assert _filtered("restaurants") == {"pizza"}
+    assert _filtered("nature") == {"vondel"}
+    assert _filtered("italian") == {"pizza"}
+    assert _filtered("underwater basket weaving") == {p["id"] for p in PLACES}  # no match: filter skipped
+
+
+def test_relevance_prefers_activity_matches():
+    from app.models.schemas import TripProfile
+    profile = TripProfile(destination="Amsterdam", dates="3 days", activity_type="museums")
+    scores = {p["id"]: osm_pool._relevance_score(p, profile) for p in PLACES}
+    assert scores["rijks"] == scores["foam"] > scores["dapper"] == 0.0

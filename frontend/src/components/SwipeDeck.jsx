@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { recordSwipe } from '../api/client'
 
-const NOVELTY_BADGE = { low: '🟢 Familiar', medium: '🟡 Interesting', high: '🔴 Adventurous' }
 const THRESHOLD = 90
 
 export default function SwipeDeck({ sessionId, cards, onDone }) {
@@ -111,7 +110,7 @@ export default function SwipeDeck({ sessionId, cards, onDone }) {
   if (!cards || cards.length === 0) return <div className="page center"><p className="muted">Loading places…</p></div>
 
   const current = cards[index]
-  if (!current) return <div className="page center"><p className="muted">Building your itinerary…</p></div>
+  if (!current) return <div className="page center"><p className="muted">One moment…</p></div>
 
   return (
     <div className="page">
@@ -132,9 +131,6 @@ export default function SwipeDeck({ sessionId, cards, onDone }) {
           onPointerCancel={onPointerUp}
         >
           <div ref={overlayRef} className="swipe-overlay" style={{ opacity: 0 }} />
-          <div className="card-top-badges">
-            <span className="novelty-badge">{NOVELTY_BADGE[current.novelty_level]}</span>
-          </div>
           <h2 className="card-name">{current.name}</h2>
           <p className="card-category">{current.category}</p>
           <p className="card-description">{current.description}</p>

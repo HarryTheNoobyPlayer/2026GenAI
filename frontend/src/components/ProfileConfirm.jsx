@@ -1,7 +1,5 @@
 import { useState } from 'react'
 
-const NOVELTY_LABELS = { low: 'Safe picks', medium: 'Mixed', high: 'Adventurous' }
-
 const COMPANION_OPTIONS = [
   { value: 'solo', label: 'Solo' },
   { value: 'couple', label: 'Couple' },
@@ -60,7 +58,6 @@ export default function ProfileConfirm({ profile, onConfirm, onBack, loading }) 
     indoor_outdoor: profile.indoor_outdoor || [],
     time_of_day: profile.time_of_day || [],
   })
-  const [noveltyLevel, setNoveltyLevel] = useState('medium')
 
   function update(field, value) {
     // Don't coerce arrays to null — only coerce empty strings
@@ -70,7 +67,7 @@ export default function ProfileConfirm({ profile, onConfirm, onBack, loading }) 
 
   function handleSubmit(e) {
     e.preventDefault()
-    onConfirm(edited, noveltyLevel)
+    onConfirm(edited)
   }
 
   const textFields = [
@@ -130,24 +127,6 @@ export default function ProfileConfirm({ profile, onConfirm, onBack, loading }) 
             multi
           />
         </label>
-
-        <fieldset className="novelty-fieldset">
-          <legend>How adventurous should the picks be?</legend>
-          <div className="novelty-options">
-            {Object.entries(NOVELTY_LABELS).map(([level, label]) => (
-              <label key={level} className={`novelty-option ${noveltyLevel === level ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="novelty"
-                  value={level}
-                  checked={noveltyLevel === level}
-                  onChange={() => setNoveltyLevel(level)}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         <div className="row-buttons">
           <button type="button" className="btn-secondary" onClick={onBack} disabled={loading}>

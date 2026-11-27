@@ -205,3 +205,19 @@ class FakeLLM:
         if kind == "picker":
             return json.dumps({"picks": keys[: max(0, payload["k"] - 1)] + ["c999"]})
         return json.dumps(keys[: payload["count"]] + ["c999"])
+
+
+def fake_embed(texts: list[str], dim: int = 64) -> list[list[float]]:
+    """Offline stand-in for an embedding model: a hashed bag of words (deterministic)."""
+    import hashlib
+    import re
+
+    vectors = []
+    for text in texts:
+        vector = [0.0] * dim
+        for word in re.findall(r"[a-z0-9]+", text.lower()):
+            vector[int(hashlib.md5(word.encode()).hexdigest(), 16) % dim] += 1.0
+        if not any(vector):
+            vector[0] = 1.0
+        vectors.append(vector)
+    return vectors

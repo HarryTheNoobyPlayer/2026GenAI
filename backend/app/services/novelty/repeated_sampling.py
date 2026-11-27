@@ -229,6 +229,11 @@ def pick_frequencies(
     return {pid: count / succeeded for pid, count in counts.items()}
 
 
+def novelty_scores(profile: TripProfile, pool: list[dict]) -> dict[str, float]:
+    """{pool place id: novelty in [0, 1]} with novelty = 1 - pick frequency (RUNS LLM calls)."""
+    return {pid: 1.0 - freq for pid, freq in pick_frequencies(profile, pool).items()}
+
+
 def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: int) -> list[Place]:
     """
     Strategy entry point: novelty = 1 - pick frequency, then select the target
@@ -242,7 +247,6 @@ def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: in
         raise ValueError(f"novelty_level must be one of {LEVELS}, got {novelty_level!r}")
     if not pool:
         return []
-    frequencies = pick_frequencies(profile, pool)
-    scores = {pid: 1.0 - freq for pid, freq in frequencies.items()}
+    scores = novelty_scores(profile, pool)
     ids = select_band(scores, novelty_level, count)
     return to_places({p["id"]: p for p in pool}, ids, scores, novelty_level)

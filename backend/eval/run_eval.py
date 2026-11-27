@@ -38,9 +38,9 @@ from app.models.schemas import TripProfile  # noqa: E402
 from app.services import llm_client  # noqa: E402
 from app.services.data import mock_pool  # noqa: E402
 from app.services.interpreter import count_constraints, interpret  # noqa: E402
-from app.services.novelty import banding, llm_curator, repeated_sampling, verbalised_sampling  # noqa: E402
+from app.services.novelty import banding, embedding_distance, llm_curator, repeated_sampling, verbalised_sampling  # noqa: E402
 from eval import metrics  # noqa: E402
-from eval.fake_llm import FakeLLM  # noqa: E402
+from eval.fake_llm import FakeLLM, fake_embed  # noqa: E402
 
 logger = logging.getLogger("eval")
 
@@ -80,6 +80,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="score_typicality repeats for calibration (default: 3)")
     p.add_argument("--rs-runs", type=int, default=None,
                    help="pick_frequencies runs for calibration (default: REPEATED_SAMPLING_RUNS, 20)")
+    p.add_argument("--embedding", action="store_true",
+                   help="calibration: also compare with embedding-distance novelty "
+                        "(needs EMBEDDING_MODEL on EMBEDDING_BASE_URL; --fake uses a fake embedder)")
+    p.add_argument("--embedding-reference", choices=embedding_distance.REFERENCES, default="auto",
+                   help="embedding reference vector (default: %(default)s)")
     p.add_argument("--cases", type=Path, default=EVAL_DIR / "interpreter_cases.json",
                    help="labelled interpreter requests (default: eval/interpreter_cases.json)")
     p.add_argument("--pool", choices=["mock", "osm"], default="mock", help="candidate pool (default: mock)")
@@ -393,6 +398,34 @@ def run_calibration(args: argparse.Namespace, profile: TripProfile, pool: list[d
         freq_dist = metrics.score_distribution(freq.values())
         freq_dist["never_picked"] = sum(v == 0 for v in freq.values())
 
+    emb_scores: dict[str, float] = {}
+    embedding = None
+    if args.embedding:
+        _progress("calibration embedding distance")
+        embedding = {
+            "model": "fake-embed" if args.fake else embedding_distance.EMBEDDING_MODEL,
+            "reference": embedding_distance.reference_used(profile, args.embedding_reference),
+            "error": None,
+        }
+        try:
+            emb_scores = embedding_distance.novelty_scores(
+                profile, _copy(pool), embed=fake_embed if args.fake else None,
+                reference=args.embedding_reference)
+        except Exception as exc:
+            embedding["error"] = _err(exc)
+        # Both sides as novelty, so a positive rho means the signals agree.
+        others = {
+            "spearman_vs_vs_novelty": {pid: 1.0 - t for pid, t in mean_typ.items()},
+            "spearman_vs_rs_novelty": {pid: 1.0 - f for pid, f in (freq or {}).items()},
+        }
+        for key, other in others.items():
+            common = [pid for pid in ids if pid in emb_scores and pid in other]
+            embedding[key] = (
+                metrics.spearman([emb_scores[p] for p in common], [other[p] for p in common])
+                if len(common) >= 3 else {"rho": None, "p": None, "n": len(common)}
+            )
+        embedding["distribution"] = metrics.score_distribution(emb_scores.values()) if emb_scores else None
+
     return {
         "profile": profile.model_dump(),
         "vs_repeats": args.vs_repeats,
@@ -409,11 +442,13 @@ def run_calibration(args: argparse.Namespace, profile: TripProfile, pool: list[d
         },
         "typicality_distribution": dist,
         "pick_frequency_distribution": freq_dist,
+        "embedding": embedding,
         "places": {
             pid: {
                 "vs_typicality": [r.get(pid) for r in repeats],
                 "vs_mean": None if pid not in mean_typ else round(mean_typ[pid], 4),
                 "pick_frequency": None if freq is None else freq.get(pid),
+                "embedding_novelty": None if pid not in emb_scores else round(emb_scores[pid], 4),
             }
             for pid in ids
         },
@@ -538,6 +573,16 @@ def print_summary(results: dict, path: Path | None) -> None:
         if fd:
             print(f"  pick frequency  sd {_f(fd['sd'])}  distinct {fd['distinct']}  "
                   f"never picked {fd['never_picked']}/{fd['n']}")
+
+        e = r.get("embedding")
+        if e:
+            if e["error"]:
+                print(f"  embedding distance FAILED: {e['error']}")
+            else:
+                a, b = e["spearman_vs_vs_novelty"], e["spearman_vs_rs_novelty"]
+                print(f"  embedding novelty ({e['model']}, reference: {e['reference']})  "
+                      f"vs VS novelty rho {_f(a['rho'], sign=True)} (n {a['n']})  "
+                      f"vs RS novelty rho {_f(b['rho'], sign=True)} (n {b['n']})  [informational, no target]")
 
     rows = [(suite, tag, st) for suite, res in s.items() for tag, st in res.get("llm_calls", {}).items()]
     if rows:
