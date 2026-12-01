@@ -2,9 +2,10 @@
 Novelty strategy router.
 
 Set NOVELTY_STRATEGY in .env to choose the curation algorithm:
-  llm                  plain LLM picker, no measured novelty (baseline)
+  llm                  plain LLM picker, no measured novelty (control)
   verbalised_sampling  LLM states how typical each place is; novelty = 1 - typicality
   repeated_sampling    plain picker run N times; novelty = 1 - pick frequency
+  embedding_distance   cosine distance from user preference vector; no LLM call
 
 Score-based strategies share services/novelty/banding.py (NOVELTY_BANDING=rank|fixed).
 
@@ -12,9 +13,6 @@ Two entry points:
   curate(profile, pool, novelty_level, count)  cards for one novelty level
   curate_mixed(profile, pool, count)           a balanced low/medium/high deck in random
                                                order (the measurement-phase 33/33/33 mix)
-
-embedding_distance.py is not a strategy here: it is a second, independent novelty
-signal used by the eval script only (see eval/README.md).
 
 Adding a new strategy:
   1. Create services/novelty/<name>.py with curate(profile, pool, novelty_level, count) -> list[Place]
@@ -32,10 +30,18 @@ from app.services.novelty import banding
 
 _STRATEGY = os.environ.get("NOVELTY_STRATEGY", "llm")
 
+
+def set_strategy(name: str) -> None:
+    global _STRATEGY
+    if name not in _MODULES:
+        raise ValueError(f"Unknown NOVELTY_STRATEGY: {name!r}. Known: {list(_MODULES)}")
+    _STRATEGY = name
+
 _MODULES = {
     "llm": "app.services.novelty.llm_curator",
     "verbalised_sampling": "app.services.novelty.verbalised_sampling",
     "repeated_sampling": "app.services.novelty.repeated_sampling",
+    "embedding_distance": "app.services.novelty.embedding_distance",
 }
 
 

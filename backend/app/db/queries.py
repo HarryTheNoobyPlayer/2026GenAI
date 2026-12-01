@@ -25,6 +25,27 @@ def save_cards(session_id: str, cards: list[Place]) -> None:
         )
 
 
+def save_session_survey(session_id: str, overall_serendipity: int, overall_novelty: int) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """INSERT INTO session_surveys (session_id, overall_serendipity, overall_novelty)
+               VALUES (?, ?, ?)
+               ON CONFLICT(session_id) DO UPDATE SET
+                 overall_serendipity=excluded.overall_serendipity,
+                 overall_novelty=excluded.overall_novelty,
+                 submitted_at=datetime('now')""",
+            (session_id, overall_serendipity, overall_novelty),
+        )
+
+
+def get_session_survey(session_id: str) -> dict | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM session_surveys WHERE session_id = ?", (session_id,)
+        ).fetchone()
+    return dict(row) if row else None
+
+
 def save_swipe(session_id: str, place_id: str, direction: str, novelty_level: str) -> None:
     with get_conn() as conn:
         conn.execute(

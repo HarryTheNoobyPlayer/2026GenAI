@@ -1,5 +1,5 @@
 """
-Embedding distance: a second, independent novelty signal (HANDOVER strategy 3).
+Embedding distance: novelty strategy 3 (HANDOVER strategy 3).
 
 Every candidate place is embedded and compared with a reference vector:
 
@@ -12,46 +12,73 @@ Reference (`reference=` argument):
                the rest of the pool". Used when the profile states no interests.
   auto         (default) preferences if the profile states any, else centroid.
 
-This is NOT registered as a NOVELTY_STRATEGY. It measures a different thing
-from verbalised / repeated sampling (semantic distance, not how typical a pick
-is), so serving it live would add a second definition of novelty to the study.
-The eval script uses it offline (--embedding) to see how far the signals agree.
+Registered as a live NOVELTY_STRATEGY. The eval script also uses it offline
+(--embedding) to compare signals across strategies.
 
-No LLM call. Needs an embedding model behind an OpenAI-compatible endpoint:
-  EMBEDDING_BASE_URL  default http://localhost:11434/v1 (Ollama)
-  EMBEDDING_MODEL     default nomic-embed-text  (`ollama pull nomic-embed-text`)
-  EMBEDDING_API_KEY   only for hosted endpoints
+Supports two embedding backends, selected by EMBEDDING_PROVIDER env var:
+  gemini  (default) Google AI Studio — set EMBEDDING_API_KEY
+  openai  Any OpenAI-compatible endpoint — set EMBEDDING_BASE_URL + EMBEDDING_MODEL
+          (e.g. Ollama: base_url=http://localhost:11434/v1, model=nomic-embed-text)
 """
 import logging
 import math
 import os
 from typing import Callable
 
-from app.models.schemas import TripProfile
+from app.models.schemas import Place, TripProfile
 
 logger = logging.getLogger(__name__)
 
+EMBEDDING_PROVIDER = os.environ.get("EMBEDDING_PROVIDER", "gemini")
 EMBEDDING_BASE_URL = os.environ.get("EMBEDDING_BASE_URL") or "http://localhost:11434/v1"
 EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL") or "nomic-embed-text"
+GEMINI_MODEL = os.environ.get("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 REFERENCES = ("auto", "preferences", "centroid")
 
 Embedder = Callable[[list[str]], list[list[float]]]
 
-_client = None
+_openai_client = None
 
 
-def default_embedder(texts: list[str]) -> list[list[float]]:
-    """Embed `texts` with EMBEDDING_MODEL; one vector per text, in order."""
-    global _client
-    if _client is None:
+def _gemini_embedder(texts: list[str]) -> list[list[float]]:
+    """Batch embed texts using the Gemini batchEmbedContents endpoint."""
+    import httpx
+    api_key = os.environ.get("EMBEDDING_API_KEY") or os.environ.get("GEMINI_API_KEY") or ""
+    if not api_key:
+        raise ValueError("EMBEDDING_API_KEY is required for the Gemini embedding provider")
+    url = f"{GEMINI_BASE}/models/{GEMINI_MODEL}:batchEmbedContents"
+    payload = {
+        "requests": [
+            {"model": f"models/{GEMINI_MODEL}", "content": {"parts": [{"text": t}]}}
+            for t in texts
+        ]
+    }
+    response = httpx.post(url, json=payload, headers={"x-goog-api-key": api_key}, timeout=60)
+    response.raise_for_status()
+    data = response.json()
+    return [item["values"] for item in data["embeddings"]]
+
+
+def _openai_embedder(texts: list[str]) -> list[list[float]]:
+    """Embed texts via any OpenAI-compatible endpoint (Ollama, hosted, etc.)."""
+    global _openai_client
+    if _openai_client is None:
         from openai import OpenAI
-        _client = OpenAI(
+        _openai_client = OpenAI(
             api_key=os.environ.get("EMBEDDING_API_KEY") or "ollama",
             base_url=EMBEDDING_BASE_URL,
             timeout=float(os.environ.get("LLM_TIMEOUT", "120")),
         )
-    response = _client.embeddings.create(model=EMBEDDING_MODEL, input=texts)
+    response = _openai_client.embeddings.create(model=EMBEDDING_MODEL, input=texts)
     return [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
+
+
+def default_embedder(texts: list[str]) -> list[list[float]]:
+    """Embed texts using the configured EMBEDDING_PROVIDER."""
+    if EMBEDDING_PROVIDER == "gemini":
+        return _gemini_embedder(texts)
+    return _openai_embedder(texts)
 
 
 def place_text(place: dict) -> str:
@@ -131,3 +158,18 @@ def reference_used(profile: TripProfile, reference: str = "auto") -> str:
     if reference == "centroid" or preference_text(profile) is None:
         return "centroid"
     return "preferences"
+
+
+def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: int) -> list[Place]:
+    """Live strategy entry point: score pool by embedding distance, then band and select."""
+    from app.services.novelty import banding
+
+    try:
+        scores = novelty_scores(profile, pool)
+    except Exception as exc:
+        logger.error("embedding_distance: scoring failed (%s), falling back to centroid", exc)
+        scores = novelty_scores(profile, pool, reference="centroid")
+
+    pool_by_id = {p["id"]: p for p in pool}
+    ids = banding.select_band(scores, novelty_level, count)
+    return banding.to_places(pool_by_id, ids, scores, novelty_level)

@@ -18,7 +18,6 @@ from app.services import admin_stats, data, llm_client, novelty
 from app.services.novelty import banding
 from app.services.pool_filter import filter_pool
 
-
 def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
     expected = os.environ.get("ADMIN_TOKEN")
     if expected and not secrets.compare_digest((x_admin_token or "").encode(), expected.encode()):
@@ -35,6 +34,7 @@ def current_config() -> dict:
         "novelty_strategy": novelty._STRATEGY,
         "novelty_banding": banding.BANDING_MODE,
         "data_source": data._SOURCE,
+        "available_strategies": list(novelty._MODULES.keys()),
     }
 
 
@@ -60,7 +60,8 @@ def session_detail(session_id: str) -> dict:
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found.")
     rows = queries.card_rows(session_id)
-    return {"session": session, "summary": admin_stats.card_stats(rows), "cards": rows}
+    survey = queries.get_session_survey(session_id)
+    return {"session": session, "summary": admin_stats.card_stats(rows), "cards": rows, "survey": survey}
 
 
 @router.delete("/sessions/{session_id}")
@@ -73,6 +74,7 @@ def delete_session(session_id: str) -> dict:
 EXPORT_COLUMNS = [
     "session_id", "created_at", "destination", "constraint_count", "pool_size", "requested_count",
     "novelty_strategy", "novelty_banding", "llm_provider", "llm_model", "data_source",
+    "overall_serendipity", "overall_novelty",
     "position", "place_id", "name", "novelty_level", "novelty_score", "shown_at",
     "direction", "appeal", "surprise", "already_knew",
 ]
@@ -80,19 +82,23 @@ EXPORT_COLUMNS = [
 
 @router.get("/export.csv")
 def export_csv() -> Response:
-    """One row per card shown, with its session's settings, swipe and rating."""
+    """One row per card shown, with its session's settings, swipe, rating and session survey."""
     sessions = {s["session_id"]: s for s in queries.list_sessions()}
+    surveys = {s["session_id"]: queries.get_session_survey(s["session_id"]) or {} for s in sessions.values()}
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=EXPORT_COLUMNS, extrasaction="ignore")
     writer.writeheader()
     position: dict[str, int] = {}
     for row in queries.card_rows():
         session = sessions.get(row["session_id"], {})
+        survey = surveys.get(row["session_id"], {})
         position[row["session_id"]] = position.get(row["session_id"], 0) + 1
         writer.writerow({
             **session,
             "destination": session.get("profile", {}).get("destination"),
             "constraint_count": session.get("profile", {}).get("constraint_count"),
+            "overall_serendipity": survey.get("overall_serendipity"),
+            "overall_novelty": survey.get("overall_novelty"),
             **row,
             "position": position[row["session_id"]],
         })
@@ -101,6 +107,17 @@ def export_csv() -> Response:
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="swipe_to_discover_cards.csv"'},
     )
+
+
+@router.post("/strategy")
+def set_strategy(body: dict) -> dict:
+    """Switch the active novelty strategy at runtime (no restart needed)."""
+    name = (body.get("strategy") or "").strip()
+    try:
+        novelty.set_strategy(name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"strategy": novelty._STRATEGY}
 
 
 @router.post("/preview")

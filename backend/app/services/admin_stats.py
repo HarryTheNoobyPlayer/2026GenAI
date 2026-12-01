@@ -4,7 +4,7 @@ queries.list_sessions(). Pure functions: no database or LLM access.
 
   A1 keep rate         right swipes / swiped cards
   A4 serendipity rate  cards rated >= 4 on both appeal and surprise / rated cards
-  A6 constraint effect pool size, fill rate, keep rate, serendipity by constraint count
+  A5 strategy compare  keep rate, mean surprise, serendipity by novelty_strategy
   B2 novelty check     Spearman(novelty_score, surprise) over rated cards
 """
 import math
@@ -91,6 +91,20 @@ def overview(sessions: list[dict], rows: list[dict]) -> dict:
     for row in rows:
         by_session.setdefault(row["session_id"], []).append(row)
 
+    # A5: by novelty strategy
+    strategies = sorted({s.get("novelty_strategy") for s in sessions if s.get("novelty_strategy")})
+    by_strategy = []
+    for strategy in strategies:
+        group = [s for s in sessions if s.get("novelty_strategy") == strategy]
+        group_rows = [r for s in group for r in by_session.get(s["session_id"], [])]
+        by_strategy.append({
+            "strategy": strategy,
+            "sessions": len(group),
+            **card_stats(group_rows),
+            "novelty_check": novelty_check(group_rows),
+        })
+
+    # A6-lite: by constraint count (kept for backward compat)
     by_constraints = []
     counts = sorted({s["profile"].get("constraint_count") for s in sessions}, key=lambda c: (c is None, c))
     for count in counts:
@@ -115,6 +129,7 @@ def overview(sessions: list[dict], rows: list[dict]) -> dict:
             **card_stats(rows),
         },
         "by_level": {level: card_stats([r for r in rows if r["novelty_level"] == level]) for level in LEVELS},
+        "by_strategy": by_strategy,
         "by_constraint_count": by_constraints,
         "novelty_check": novelty_check(rows),
     }

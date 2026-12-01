@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { adminFetch, interpretRequest } from '../api/client'
 
 const LEVELS = ['low', 'medium', 'high']
+const ALGORITHMS = ['llm', 'verbalised_sampling', 'repeated_sampling', 'embedding_distance']
 const TABS = [['overview', 'Overview'], ['sessions', 'Sessions'], ['preview', 'Novelty preview']]
 
 const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`)
@@ -40,25 +41,61 @@ const KPI_COLUMNS = [
   { label: 'Novelty score', numeric: true, cell: (r) => num(r.mean_novelty_score) },
 ]
 
-function Config({ config }) {
+function Config({ config, onStrategyChange }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function handleStrategy(strategy) {
+    setBusy(true)
+    setError(null)
+    try {
+      await adminFetch('/strategy', { method: 'POST', body: { strategy } })
+      onStrategyChange()
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const items = [
-    ['Novelty strategy', config.novelty_strategy], ['Banding', config.novelty_banding],
-    ['LLM', `${config.llm_provider} · ${config.llm_model}`], ['Data source', config.data_source],
+    ['Banding', config.novelty_banding],
+    ['LLM', `${config.llm_provider} · ${config.llm_model}`],
+    ['Data source', config.data_source],
   ]
   return (
-    <dl className="admin-config">
-      {items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>
+    <div>
+      <dl className="admin-config">
+        {items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <div className="admin-strategy-selector">
+        <span className="admin-strategy-label">Algorithm</span>
+        <div className="btn-group">
+          {(config.available_strategies ?? ALGORITHMS).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`btn-group-item ${config.novelty_strategy === s ? 'selected' : ''}`}
+              onClick={() => handleStrategy(s)}
+              disabled={busy || config.novelty_strategy === s}
+            >
+              {s.replace(/_/g, ' ')}
+            </button>
+          ))}
+        </div>
+        {error && <p className="rating-error">{error}</p>}
+      </div>
+    </div>
   )
 }
 
-function Overview({ data, onExport }) {
-  const { totals, by_level: byLevel, by_constraint_count: byConstraints, novelty_check: b2, config } = data
+function Overview({ data, onExport, onStrategyChange }) {
+  const { totals, by_level: byLevel, by_strategy: byStrategy = [], novelty_check: b2, config } = data
   return (
     <>
       <section className="admin-section">
         <h3>Running configuration</h3>
-        <Config config={config} />
+        <Config config={config} onStrategyChange={onStrategyChange} />
         {!config.token_required && (
           <p className="admin-note">No ADMIN_TOKEN is set, so this panel is open to anyone who can reach the server.</p>
         )}
@@ -73,6 +110,20 @@ function Overview({ data, onExport }) {
           <div className="admin-tile"><span>{pct(totals.keep_rate)}</span>keep rate</div>
           <div className="admin-tile"><span>{pct(totals.serendipity_rate)}</span>serendipity</div>
         </div>
+      </section>
+
+      <section className="admin-section">
+        <h3>By algorithm (A5)</h3>
+        <Table
+          columns={[
+            { label: 'Algorithm', cell: (r) => r.strategy },
+            { label: 'Sessions', numeric: true, cell: (r) => r.sessions },
+            ...KPI_COLUMNS.filter((c) => !['Shown', 'Already knew'].includes(c.label)),
+            { label: 'B2 ρ', numeric: true, cell: (r) => r.novelty_check?.rho ?? '–' },
+          ]}
+          rows={byStrategy.map((r) => ({ key: r.strategy, ...r }))}
+          empty="No sessions yet."
+        />
       </section>
 
       <section className="admin-section">
@@ -92,20 +143,6 @@ function Overview({ data, onExport }) {
           {b2.note && ` — ${b2.note} (n = ${b2.n})`}
         </p>
         <p className="muted">The target is a clearly positive correlation.</p>
-      </section>
-
-      <section className="admin-section">
-        <h3>By number of constraints (A6)</h3>
-        <Table
-          columns={[
-            { label: 'Constraints', numeric: true, cell: (r) => num(r.constraint_count) },
-            { label: 'Sessions', numeric: true, cell: (r) => r.sessions },
-            { label: 'Pool size', numeric: true, cell: (r) => num(r.mean_pool_size) },
-            { label: 'Fill rate', numeric: true, cell: (r) => pct(r.fill_rate) },
-            ...KPI_COLUMNS.filter((c) => !['Shown', 'Swiped', 'Already knew'].includes(c.label)),
-          ]}
-          rows={byConstraints.map((r) => ({ key: String(r.constraint_count), ...r }))}
-        />
       </section>
 
       <button className="btn-secondary" onClick={onExport}>Download all cards as CSV</button>
@@ -133,7 +170,7 @@ function SessionDetail({ id, onBack, onDeleted }) {
 
   if (error) return <p className="rating-error">{error}</p>
   if (!data) return <p className="muted">Loading…</p>
-  const { session, cards } = data
+  const { session, cards, survey } = data
   const profile = Object.entries(session.profile).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))
 
   return (
@@ -148,6 +185,15 @@ function SessionDetail({ id, onBack, onDeleted }) {
           <div><dt>model</dt><dd>{num(session.llm_model)}</dd></div>
         </dl>
       </section>
+      {survey && (
+        <section className="admin-section">
+          <h3>Session survey</h3>
+          <dl className="admin-config">
+            <div><dt>Overall serendipity</dt><dd>{survey.overall_serendipity} / 5</dd></div>
+            <div><dt>Overall novelty</dt><dd>{survey.overall_novelty} / 5</dd></div>
+          </dl>
+        </section>
+      )}
       <section className="admin-section">
         <h3>Cards, in the order shown</h3>
         <Table
@@ -328,7 +374,7 @@ export default function Admin() {
       </div>
 
       {error && <p className="rating-error">{error}</p>}
-      {tab === 'overview' && (overview ? <Overview data={overview} onExport={handleExport} /> : <p className="muted">Loading…</p>)}
+      {tab === 'overview' && (overview ? <Overview data={overview} onExport={handleExport} onStrategyChange={load} /> : <p className="muted">Loading…</p>)}
       {tab === 'sessions' && (openSession
         ? <SessionDetail id={openSession} onBack={() => setOpenSession(null)} onDeleted={() => { setOpenSession(null); load() }} />
         : <Sessions sessions={sessions} onOpen={setOpenSession} />)}

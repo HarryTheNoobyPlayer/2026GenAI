@@ -4,27 +4,24 @@ AI-powered travel discovery app that helps users find hidden gems and off-the-be
 
 ## Research Focus
 
-**RQ2 (primary):** How does the number of user constraints affect the novelty and serendipity that generative AI can deliver?
+**RQ (primary):** Which novelty algorithm produces the highest user-perceived novelty and serendipity in AI-curated travel recommendations?
 
-Constraint conditions:
-- **Low** — destination + dates only
-- **Medium** — core + 2 extra constraints
-- **High** — core + 4 extra constraints
-
-**RQ1 (secondary):** How does the novelty level of AI recommendations affect perceived appeal and serendipity? (Hypothesis: inverted-U / Wundt curve — moderate novelty peaks appeal.)
+Algorithms compared: `llm` (control), `verbalised_sampling`, `repeated_sampling`, `embedding_distance`.
 
 ## Architecture
 
 ```
 frontend/          React + Vite
   src/
-    App.jsx                     State machine (landing → input → confirm → swipe → itinerary)
+    App.jsx                     State machine (landing → input → confirm → swipe → rate → survey → itinerary)
     components/
       Landing.jsx               Hero page with animated swipe demo
       Navbar.jsx + StepDots     Navigation bar + bottom step indicator
       TripInput.jsx             Free-text trip request form
       ProfileConfirm.jsx        Editable profile + constraint pickers
       SwipeDeck.jsx             Swipe cards with drag + button interaction
+      RateCards.jsx             Per-card appeal / surprise / already-knew ratings
+      SessionSurvey.jsx         End-of-session overall serendipity + novelty questions
       Itinerary.jsx             Day-by-day timed itinerary view
       PageTransition.jsx        Directional fade + slide between screens
       BgCanvas.jsx              Bouncing orbs with collision glow effect
@@ -49,15 +46,15 @@ backend/           FastAPI + Uvicorn
         osm_pool.py             Live Nominatim/OSM fetch with disk cache
       novelty/
         __init__.py             Router — set NOVELTY_STRATEGY in .env
-        llm_curator.py          Baseline: LLM picks by description, nominal scores
+        llm_curator.py          Control: LLM picks by description, nominal scores
         verbalised_sampling.py  LLM states typicality; novelty = 1 - typicality
         repeated_sampling.py    Picker run N times; novelty = 1 - pick frequency
+        embedding_distance.py   Cosine distance from user preference vector; no LLM call
         banding.py              Scores → low/medium/high bands, balanced mixed deck
-        embedding_distance.py   Eval-only second novelty signal (not a strategy)
   eval/                         Model evaluation script (see eval/README.md)
 ```
 
-### Pipeline (5 steps)
+### Pipeline
 
 | Step | Who | What |
 |---|---|---|
@@ -67,6 +64,8 @@ backend/           FastAPI + Uvicorn
 | 4. Verify | Code | Google Places checks rating + budget (requires billing) |
 | 5. Swipe | User | Right = keep, left = skip; every swipe logged |
 | 6. Rate | User | Appeal, surprise (1–5) and "already knew" for every card shown |
+| 7. Survey | User | Overall serendipity + overall novelty (1–5), once per session |
+| 8. Itinerary | LLM | Kept places → day-by-day timed schedule |
 
 ## Tech Stack
 
@@ -98,15 +97,16 @@ Three types collected from the user:
 
 ## Key Concepts
 
-**Novelty levels:** low / medium / high — set by the system, not the user. This is the experimental variable for RQ1. The UI never asks for a level and never shows one: every session gets a deck split evenly over the three levels in random order (`POST /cards` defaults to `novelty_level: "mixed"`).
+**Novelty levels:** low / medium / high — set by the system, not the user. This is one axis of the RQ. The UI never asks for a level and never shows one: every session gets a deck split evenly over the three levels in random order (`POST /cards` defaults to `novelty_level: "mixed"`). The active algorithm is logged per session so results can be compared across strategies.
 
 **Modular data + novelty layers:** swap the data source or novelty strategy via `.env` without touching routes or schemas:
 - `DATA_SOURCE=mock` — Amsterdam hardcoded places (no API needed)
 - `DATA_SOURCE=osm` — Live Nominatim fetch, disk-cached per city
 - `DATA_SOURCE=overpass` — one Overpass query per city (recommended)
-- `NOVELTY_STRATEGY=llm` — baseline, no measured novelty (default)
+- `NOVELTY_STRATEGY=llm` — control, no measured novelty (default)
 - `NOVELTY_STRATEGY=verbalised_sampling` — measured novelty, one LLM call per deck (recommended)
 - `NOVELTY_STRATEGY=repeated_sampling` — measured novelty, N LLM calls; meant for offline calibration
+- `NOVELTY_STRATEGY=embedding_distance` — cosine distance from user preference vector; no LLM call
 
 **Relevance-ranked trim:** before sending to the curator, the full OSM pool (~200 places) is scored against the profile (activity type, companion type, time of day, travel style) and trimmed to the top 40 with a category diversity cap. Fits within Groq's 8k token/min rate limit.
 
@@ -119,13 +119,13 @@ every session with its cards, swipes and ratings, a CSV export, and a novelty pr
 candidate pool without logging anything. Set `ADMIN_TOKEN` in `.env` before putting the app anywhere
 other people can reach; without it the panel is open.
 
-## KPIs (RQ2 focus)
+## KPIs (RQ focus)
 
 | KPI | What it measures |
 |---|---|
-| A1. Keep rate | Right swipes ÷ total swipes, per novelty level and constraint condition |
+| A1. Keep rate | Right swipes ÷ total swipes, per strategy and novelty level |
 | A4. Serendipity rate | Cards rated ≥ 4 on both appeal and surprise ÷ rated cards |
-| A6. Constraint effect | Pool size, fill rate, keep rate, serendipity rate — by constraint condition |
+| A5. Strategy comparison | Keep rate, mean surprise, serendipity rate, session-level novelty + serendipity — by algorithm |
 | B1. Constraint compliance | 0 failed hard-constraint checks |
 | B2. Novelty check | Spearman correlation between the logged `novelty_score` and user surprise rating |
 
@@ -136,10 +136,13 @@ other people can reach; without it the panel is open.
 - [x] Phase 2b — Google Places verifier (skips gracefully until billing enabled)
 - [x] Phase 3 — Novelty algorithm: verbalised sampling, repeated sampling, eval suite, provider switch
   - [ ] Run the eval on the study model (`backend/eval/README.md`) and review the draft interpreter labels
-- [ ] **Phase 4 — Study instrumentation** ← next
+- [x] **Phase 4 — Study instrumentation**
   - [x] System-assigned balanced deck, novelty hidden from the user
-  - [x] Appeal / surprise / already-knew rating step
-  - [ ] Constraint conditions (RQ2), pilot, B2 check on pilot data
+  - [x] Per-card appeal / surprise / already-knew rating step
+  - [x] End-of-session overall serendipity + novelty survey
+  - [x] Admin panel: algorithm selector, by-strategy KPI table, session survey display
+  - [x] `embedding_distance` as a live strategy (Gemini embeddings)
+  - [ ] Run pilot, check B2 on pilot data
 
 ## Running Locally
 
@@ -163,7 +166,7 @@ LLM_PROVIDER=groq          # groq | ollama | opencode-go
 GROQ_API_KEY=...           # for groq (opencode-go: OPENCODE_API_KEY; ollama: none)
 GOOGLE_PLACES_API_KEY=...  # Optional — enables Places verifier (needs billing)
 DATA_SOURCE=overpass       # overpass | osm | mock
-NOVELTY_STRATEGY=verbalised_sampling   # llm | verbalised_sampling | repeated_sampling
+NOVELTY_STRATEGY=verbalised_sampling   # llm | verbalised_sampling | repeated_sampling | embedding_distance
 LLM_MODEL=qwen/qwen3.8-27b # override the provider's default model
 ```
 
