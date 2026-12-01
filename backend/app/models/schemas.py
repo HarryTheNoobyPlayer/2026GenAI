@@ -92,6 +92,10 @@ class ItineraryResponse(BaseModel):
     summary: str
 
 
+class StrategyChange(BaseModel):
+    strategy: str
+
+
 class AppealRating(BaseModel):
     session_id: str
     place_id: str

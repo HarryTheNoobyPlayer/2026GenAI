@@ -867,4 +867,9 @@ body {
 
 .admin-preview-form { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .admin-preview-form .field-input { flex: 1; min-width: 240px; }
+.admin-preview-form select.field-input { flex: 0 1 auto; min-width: 0; }
+
+.admin-strategy { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.admin-strategy label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate); }
+.admin-strategy p { font-size: 0.85rem; }
 .admin-danger { color: var(--skip); border-color: #f3c1c1; }

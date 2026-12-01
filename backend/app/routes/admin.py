@@ -1,6 +1,7 @@
 """
 Admin panel API: research data (sessions, KPIs, CSV export) and testing tools
-(active configuration, a novelty preview of the whole candidate pool).
+(active configuration, switching the novelty strategy, a novelty preview of the
+whole candidate pool).
 
 Access: set ADMIN_TOKEN in .env and send it as the X-Admin-Token header. With
 no ADMIN_TOKEN the panel is open, which is only acceptable on a local machine.
@@ -13,7 +14,7 @@ import secrets
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 
 from app.db import queries
-from app.models.schemas import TripProfile
+from app.models.schemas import StrategyChange, TripProfile
 from app.services import admin_stats, data, llm_client, novelty
 from app.services.novelty import banding
 from app.services.pool_filter import filter_pool
@@ -32,7 +33,7 @@ def current_config() -> dict:
     return {
         "llm_provider": llm_client.LLM_PROVIDER,
         "llm_model": llm_client.LLM_MODEL,
-        "novelty_strategy": novelty._STRATEGY,
+        "novelty_strategy": novelty.active(),
         "novelty_banding": banding.BANDING_MODE,
         "data_source": data._SOURCE,
     }
@@ -41,9 +42,28 @@ def current_config() -> dict:
 @router.get("/overview")
 def overview() -> dict:
     return {
-        "config": {**current_config(), "token_required": bool(os.environ.get("ADMIN_TOKEN"))},
+        "config": {
+            **current_config(),
+            "novelty_strategy_default": novelty.default(),
+            "novelty_strategies": novelty.available(),
+            "token_required": bool(os.environ.get("ADMIN_TOKEN")),
+        },
         **admin_stats.overview(queries.list_sessions(), queries.card_rows()),
     }
+
+
+@router.put("/strategy")
+def set_strategy(body: StrategyChange) -> dict:
+    """
+    Switch the novelty strategy for every deck dealt from now on. Sessions
+    already dealt keep the strategy they were logged with. The switch lasts
+    until the server restarts, which goes back to NOVELTY_STRATEGY in .env.
+    """
+    try:
+        novelty.set_active(body.strategy)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return current_config()
 
 
 @router.get("/sessions")
@@ -104,23 +124,29 @@ def export_csv() -> Response:
 
 
 @router.post("/preview")
-def preview(profile: TripProfile) -> dict:
+def preview(profile: TripProfile, strategy: str | None = None) -> dict:
     """
     Score the whole candidate pool for a profile and show the band of every
     place. Nothing is saved. Costs the strategy's LLM calls (one for verbalised
     sampling, REPEATED_SAMPLING_RUNS for repeated sampling).
+
+    ?strategy=<name> scores with that strategy without switching the active
+    one, so the same request can be compared across strategies.
     """
+    strategy = strategy or novelty.active()
+    if strategy not in {s["name"] for s in novelty.available()}:
+        raise HTTPException(status_code=400, detail=f"Unknown strategy {strategy!r}.")
     pool = filter_pool(profile)
     if not pool:
         raise HTTPException(status_code=404, detail="No places found for these constraints.")
     try:
-        scores = novelty.score_pool(profile, pool)
+        scores = novelty.score_pool(profile, pool, strategy=strategy)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Scoring error: {exc}")
     if scores is None:
         raise HTTPException(
             status_code=400,
-            detail=f"The {novelty._STRATEGY!r} strategy measures no novelty score; nothing to preview.",
+            detail=f"The {strategy!r} strategy measures no novelty score; nothing to preview.",
         )
     bands = banding.assign_bands(scores)
     places = [
@@ -134,6 +160,7 @@ def preview(profile: TripProfile) -> dict:
     places.sort(key=lambda p: p["novelty_score"])
     return {
         "config": current_config(),
+        "strategy": strategy,
         "pool_size": len(pool),
         "scored": len(places),
         "band_sizes": {level: sum(p["novelty_level"] == level for p in places) for level in banding.LEVELS},

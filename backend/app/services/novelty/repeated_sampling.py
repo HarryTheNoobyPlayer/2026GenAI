@@ -56,6 +56,10 @@ CONCURRENCY = int(os.environ.get("REPEATED_SAMPLING_CONCURRENCY", "4"))
 TEMPERATURE = 0.9
 DESCRIPTION_CHARS = 100
 TAG = "repeated_sampling"
+SUMMARY = (
+    f"A plain picker runs {RUNS} times; novelty = 1 - pick frequency. "
+    f"{RUNS} LLM calls per deck, so slow on a rate-limited provider."
+)
 
 SYSTEM_PROMPT = """\
 You are a travel advisor. From the candidate places, pick the k places you would

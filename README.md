@@ -108,6 +108,8 @@ Three types collected from the user:
 - `NOVELTY_STRATEGY=verbalised_sampling` — measured novelty, one LLM call per deck (recommended)
 - `NOVELTY_STRATEGY=repeated_sampling` — measured novelty, N LLM calls; meant for offline calibration
 
+`NOVELTY_STRATEGY` is the strategy the server starts with. To switch algorithms without a restart, use the admin panel (Overview → "Novelty strategy for new decks"); the switch lasts until the server restarts and every session logs the strategy that dealt it.
+
 **Relevance-ranked trim:** before sending to the curator, the full OSM pool (~200 places) is scored against the profile (activity type, companion type, time of day, travel style) and trimmed to the top 40 with a category diversity cap. Fits within Groq's 8k token/min rate limit.
 
 **OSM disk cache:** first fetch for a city takes ~20s (Nominatim rate limit). Results are cached to `backend/.osm_cache/` and reused across server restarts.

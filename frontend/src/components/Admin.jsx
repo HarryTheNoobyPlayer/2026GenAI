@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { adminFetch, interpretRequest } from '../api/client'
 
 const LEVELS = ['low', 'medium', 'high']
@@ -42,7 +42,7 @@ const KPI_COLUMNS = [
 
 function Config({ config }) {
   const items = [
-    ['Novelty strategy', config.novelty_strategy], ['Banding', config.novelty_banding],
+    ['Banding', config.novelty_banding],
     ['LLM', `${config.llm_provider} · ${config.llm_model}`], ['Data source', config.data_source],
   ]
   return (
@@ -52,12 +52,52 @@ function Config({ config }) {
   )
 }
 
-function Overview({ data, onExport }) {
+// Switches the algorithm that deals new decks. Sessions already dealt keep the strategy they logged.
+function StrategySwitch({ config, onChanged }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const strategies = config.novelty_strategies
+  const active = strategies.find((s) => s.name === config.novelty_strategy)
+
+  async function handleChange(e) {
+    setBusy(true)
+    setError(null)
+    try {
+      await adminFetch('/strategy', { method: 'PUT', body: { strategy: e.target.value } })
+      await onChanged()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="admin-strategy">
+      <label htmlFor="novelty-strategy">Novelty strategy for new decks</label>
+      <select id="novelty-strategy" className="field-input" value={config.novelty_strategy}
+        onChange={handleChange} disabled={busy}>
+        {!active && <option value={config.novelty_strategy}>{config.novelty_strategy} (not registered)</option>}
+        {strategies.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
+      </select>
+      {active?.summary && <p className="muted">{active.summary}</p>}
+      {config.novelty_strategy !== config.novelty_strategy_default && (
+        <p className="admin-note">
+          Switched from the .env default ({config.novelty_strategy_default}). A server restart switches back.
+        </p>
+      )}
+      {error && <p className="rating-error">{error}</p>}
+    </div>
+  )
+}
+
+function Overview({ data, onExport, onReload }) {
   const { totals, by_level: byLevel, by_constraint_count: byConstraints, novelty_check: b2, config } = data
   return (
     <>
       <section className="admin-section">
         <h3>Running configuration</h3>
+        <StrategySwitch config={config} onChanged={onReload} />
         <Config config={config} />
         {!config.token_required && (
           <p className="admin-note">No ADMIN_TOKEN is set, so this panel is open to anyone who can reach the server.</p>
@@ -191,8 +231,10 @@ function Sessions({ sessions, onOpen }) {
   )
 }
 
-function Preview() {
+function Preview({ config }) {
   const [text, setText] = useState('')
+  const [strategy, setStrategy] = useState('') // '' = whichever strategy is active
+  const interpreted = useRef(null) // { text, profile }: a re-score with another strategy reuses the profile
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
@@ -203,8 +245,12 @@ function Preview() {
     setError(null)
     setResult(null)
     try {
-      const { profile } = await interpretRequest(text)
-      const scored = await adminFetch('/preview', { method: 'POST', body: profile })
+      if (interpreted.current?.text !== text) {
+        interpreted.current = { text, profile: (await interpretRequest(text)).profile }
+      }
+      const { profile } = interpreted.current
+      const query = strategy ? `?strategy=${encodeURIComponent(strategy)}` : ''
+      const scored = await adminFetch(`/preview${query}`, { method: 'POST', body: profile })
       setResult({ profile, ...scored })
     } catch (err) {
       setError(err.message)
@@ -217,7 +263,8 @@ function Preview() {
     <>
       <p className="muted">
         Scores the whole candidate pool for a request and shows which band every place lands in.
-        Nothing is saved. A new city takes up to a minute the first time.
+        Nothing is saved. A new city takes up to a minute the first time. Pick a strategy to compare
+        algorithms on the same request without switching the one that deals new decks.
       </p>
       <form onSubmit={handleSubmit} className="admin-preview-form">
         <input
@@ -227,13 +274,22 @@ function Preview() {
           onChange={(e) => setText(e.target.value)}
           required
         />
+        <select className="field-input" aria-label="Strategy to score with" value={strategy}
+          onChange={(e) => setStrategy(e.target.value)}>
+          <option value="">Active strategy{config ? ` (${config.novelty_strategy})` : ''}</option>
+          {(config?.novelty_strategies ?? []).map((s) => (
+            <option key={s.name} value={s.name} disabled={!s.measures_score}>
+              {s.name}{s.measures_score ? '' : ' (no score)'}
+            </option>
+          ))}
+        </select>
         <button className="btn-primary" disabled={busy}>{busy ? 'Scoring…' : 'Score pool'}</button>
       </form>
       {error && <p className="rating-error">{error}</p>}
       {result && (
         <section className="admin-section">
           <h3>
-            {result.profile.destination}: {result.scored} of {result.pool_size} places scored ·{' '}
+            {result.strategy} · {result.profile.destination}: {result.scored} of {result.pool_size} places scored ·{' '}
             {LEVELS.map((l) => `${result.band_sizes[l]} ${l}`).join(' · ')}
           </h3>
           <Table
@@ -328,11 +384,11 @@ export default function Admin() {
       </div>
 
       {error && <p className="rating-error">{error}</p>}
-      {tab === 'overview' && (overview ? <Overview data={overview} onExport={handleExport} /> : <p className="muted">Loading…</p>)}
+      {tab === 'overview' && (overview ? <Overview data={overview} onExport={handleExport} onReload={load} /> : <p className="muted">Loading…</p>)}
       {tab === 'sessions' && (openSession
         ? <SessionDetail id={openSession} onBack={() => setOpenSession(null)} onDeleted={() => { setOpenSession(null); load() }} />
         : <Sessions sessions={sessions} onOpen={setOpenSession} />)}
-      {tab === 'preview' && <Preview />}
+      {tab === 'preview' && <Preview config={overview?.config} />}
     </div>
   )
 }

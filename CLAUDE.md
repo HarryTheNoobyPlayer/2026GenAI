@@ -31,7 +31,7 @@ backend/           FastAPI + Uvicorn, Python 3.14
         osm_pool.py      Live Nominatim fetch, disk-cached
         overpass_pool.py One Overpass query per city (recommended)
       novelty/
-        __init__.py             Router — NOVELTY_STRATEGY env var; curate() and curate_mixed()
+        __init__.py             Router — NOVELTY_STRATEGY env var + runtime switch; curate() and curate_mixed()
         llm_curator.py          Baseline: LLM picks by description, nominal scores
         verbalised_sampling.py  LLM states typicality; novelty = 1 - typicality
         repeated_sampling.py    Picker run N times; novelty = 1 - pick frequency
@@ -64,19 +64,21 @@ LLM_PROVIDER=groq          # groq | ollama | opencode-go
 LLM_MODEL=qwen/qwen3.8-27b
 ```
 
+`NOVELTY_STRATEGY` is the strategy the server starts with. It can be switched while the server runs: admin panel → Overview → "Novelty strategy for new decks" (`PUT /admin/strategy`, `novelty.set_active()`). The switch applies to decks dealt from then on and lasts until the server restarts; every session logs the strategy that dealt it. `curate()`, `curate_mixed()` and `score_pool()` also take `strategy=<name>` to run one strategy for a single call.
+
 Adding a new novelty strategy:
-1. Create `services/novelty/<name>.py` with `curate(profile, pool, novelty_level, count) -> list[Place]` (and `novelty_scores(profile, pool)` if it measures a per-place score)
-2. Register in `services/novelty/__init__.py`
-3. Set `NOVELTY_STRATEGY=<name>` in `.env`
+1. Create `services/novelty/<name>.py` with `curate(profile, pool, novelty_level, count) -> list[Place]` (and `novelty_scores(profile, pool)` if it measures a per-place score; optional one-line `SUMMARY` for the admin picker)
+2. Register in `_MODULES` in `services/novelty/__init__.py` — it then shows up in the admin panel's strategy picker
+3. Pick it in the admin panel, or set `NOVELTY_STRATEGY=<name>` in `.env`
 
 ## Admin panel
 
 `http://localhost:5173/#admin` (not linked from the participant UI). Backend: `routes/admin.py`,
 KPI maths in `services/admin_stats.py`, page in `frontend/src/components/Admin.jsx`.
 
-- Overview: running config, A1 keep rate, A4 serendipity, B2 Spearman, A6 by constraint count
+- Overview: running config, novelty strategy switch, A1 keep rate, A4 serendipity, B2 Spearman, A6 by constraint count
 - Sessions: list, per-session card table (level, score, swipe, ratings), delete a test session
-- Novelty preview: scores the whole pool for a request and shows each place's band (not logged)
+- Novelty preview: scores the whole pool for a request and shows each place's band (not logged); a strategy picker scores the same request with another algorithm without switching the live one
 - CSV export: one row per card shown
 - `ADMIN_TOKEN` in `.env` protects `/admin/*` (sent as `X-Admin-Token`); unset means open, local use only
 

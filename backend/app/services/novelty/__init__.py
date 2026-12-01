@@ -1,28 +1,37 @@
 """
 Novelty strategy router.
 
-Set NOVELTY_STRATEGY in .env to choose the curation algorithm:
+The active strategy is the curation algorithm:
   llm                  plain LLM picker, no measured novelty (baseline)
   verbalised_sampling  LLM states how typical each place is; novelty = 1 - typicality
   repeated_sampling    plain picker run N times; novelty = 1 - pick frequency
 
+NOVELTY_STRATEGY in .env is the strategy the server starts with. set_active()
+switches it while the server runs (admin panel, PUT /admin/strategy). The switch
+lives in this process only: a restart goes back to .env. Every session logs the
+strategy that dealt its cards.
+
 Score-based strategies share services/novelty/banding.py (NOVELTY_BANDING=rank|fixed).
 
-Two entry points:
+Entry points. Each takes strategy=<name> to run one strategy for that call
+whatever the active one is; None (default) means the active strategy:
   curate(profile, pool, novelty_level, count)  cards for one novelty level
   curate_mixed(profile, pool, count)           a balanced low/medium/high deck in random
                                                order (the measurement-phase 33/33/33 mix)
+  score_pool(profile, pool)                    the novelty score of every place in the pool
 
 embedding_distance.py is not a strategy here: it is a second, independent novelty
 signal used by the eval script only (see eval/README.md).
 
 Adding a new strategy:
   1. Create services/novelty/<name>.py with curate(profile, pool, novelty_level, count) -> list[Place]
-     and, if it measures a per-place score, novelty_scores(profile, pool) -> {place id: 0..1}
+     and, if it measures a per-place score, novelty_scores(profile, pool) -> {place id: 0..1}.
+     An optional SUMMARY string (one line) is shown in the admin panel's strategy picker.
   2. Register it in _MODULES below
-  3. Set NOVELTY_STRATEGY=<name> in .env
+  3. Pick it in the admin panel, or set NOVELTY_STRATEGY=<name> in .env
 """
 import importlib
+import logging
 import os
 import random
 from types import ModuleType
@@ -30,7 +39,10 @@ from types import ModuleType
 from app.models.schemas import TripProfile, Place
 from app.services.novelty import banding
 
-_STRATEGY = os.environ.get("NOVELTY_STRATEGY", "llm")
+logger = logging.getLogger(__name__)
+
+_DEFAULT = os.environ.get("NOVELTY_STRATEGY", "llm")  # the strategy the server starts with
+_STRATEGY = _DEFAULT                                  # the active strategy; set_active() changes it
 
 _MODULES = {
     "llm": "app.services.novelty.llm_curator",
@@ -39,22 +51,71 @@ _MODULES = {
 }
 
 
-def _strategy() -> ModuleType:
-    if _STRATEGY not in _MODULES:
-        raise ValueError(f"Unknown NOVELTY_STRATEGY: {_STRATEGY!r}. See services/novelty/__init__.py.")
-    return importlib.import_module(_MODULES[_STRATEGY])
+def _strategy(name: str | None = None) -> ModuleType:
+    """The module of the named strategy, or of the active one when name is None."""
+    name = _STRATEGY if name is None else name
+    if name not in _MODULES:
+        raise ValueError(f"Unknown NOVELTY_STRATEGY: {name!r}. Available: {', '.join(_MODULES)}.")
+    return importlib.import_module(_MODULES[name])
 
 
-def curate(profile: TripProfile, pool: list[dict], novelty_level: str, count: int) -> list[Place]:
-    return _strategy().curate(profile, pool, novelty_level, count)
+# ── Which strategy is running ────────────────────────────────────────────────
+
+def active() -> str:
+    """Name of the strategy that deals new decks."""
+    return _STRATEGY
 
 
-def score_pool(profile: TripProfile, pool: list[dict]) -> dict[str, float] | None:
+def default() -> str:
+    """Name of the strategy from .env, which a restart goes back to."""
+    return _DEFAULT
+
+
+def set_active(name: str) -> str:
+    """
+    Switch the strategy for every later call, until the process restarts.
+    Raises ValueError for a name that is not registered; the active strategy
+    is then left as it was.
+    """
+    global _STRATEGY
+    _strategy(name)
+    if name != _STRATEGY:
+        logger.info("novelty strategy switched: %s -> %s", _STRATEGY, name)
+    _STRATEGY = name
+    return name
+
+
+def available() -> list[dict]:
+    """Every registered strategy: its name, one-line summary, and whether it measures a per-place score."""
+    strategies = []
+    for name in _MODULES:
+        module = _strategy(name)
+        strategies.append({
+            "name": name,
+            "summary": getattr(module, "SUMMARY", ""),
+            "measures_score": hasattr(module, "novelty_scores"),
+        })
+    return strategies
+
+
+# ── Curation ─────────────────────────────────────────────────────────────────
+
+def curate(
+    profile: TripProfile,
+    pool: list[dict],
+    novelty_level: str,
+    count: int,
+    strategy: str | None = None,
+) -> list[Place]:
+    return _strategy(strategy).curate(profile, pool, novelty_level, count)
+
+
+def score_pool(profile: TripProfile, pool: list[dict], strategy: str | None = None) -> dict[str, float] | None:
     """{place id: novelty 0..1} for the whole pool, or None if the strategy measures no score."""
-    strategy = _strategy()
-    if not hasattr(strategy, "novelty_scores"):
+    module = _strategy(strategy)
+    if not hasattr(module, "novelty_scores"):
         return None
-    return strategy.novelty_scores(profile, pool)
+    return module.novelty_scores(profile, pool)
 
 
 def curate_mixed(
@@ -62,6 +123,7 @@ def curate_mixed(
     pool: list[dict],
     count: int,
     rng: random.Random | None = None,
+    strategy: str | None = None,
 ) -> list[Place]:
     """
     A deck of up to `count` cards split evenly over low / medium / high, shuffled
@@ -72,12 +134,12 @@ def curate_mixed(
     same LLM calls as a single-level curate(). The llm baseline is called once
     per level on the places not yet picked.
     """
-    strategy = _strategy()
+    module = _strategy(strategy)
     rng = rng or random.Random()
     places: list[Place] = []
 
-    if hasattr(strategy, "novelty_scores"):
-        scores = strategy.novelty_scores(profile, pool)
+    if hasattr(module, "novelty_scores"):
+        scores = module.novelty_scores(profile, pool)
         pool_by_id = {p["id"]: p for p in pool}
         for level, ids in banding.select_mixed(scores, count, rng=rng).items():
             places += banding.to_places(pool_by_id, ids, scores, level)
@@ -86,7 +148,7 @@ def curate_mixed(
         for level, n in banding.split_count(count, rng).items():
             if n == 0 or not remaining:
                 continue
-            picked = strategy.curate(profile, remaining, level, n)
+            picked = module.curate(profile, remaining, level, n)
             places += picked
             taken = {p.id for p in picked}
             remaining = [p for p in remaining if p["id"] not in taken]

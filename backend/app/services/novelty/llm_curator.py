@@ -26,6 +26,8 @@ from app.services.llm_client import chat_json
 
 logger = logging.getLogger(__name__)
 
+SUMMARY = "Baseline: the LLM picks places for a level described in words. No measured novelty; one LLM call per level."
+
 # Nominal (not measured) novelty score per band.
 NOMINAL_NOVELTY_SCORE = {"low": 0.2, "medium": 0.5, "high": 0.8}
 

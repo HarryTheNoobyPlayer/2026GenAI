@@ -16,8 +16,11 @@ def get_cards(body: CardsRequest) -> CardsResponse:
     if not pool:
         raise HTTPException(status_code=404, detail="No places found for these constraints.")
 
+    # Read once: a switch in the admin panel while this request runs must not
+    # make the session log a strategy other than the one that dealt its cards.
+    strategy = novelty.active()
     try:
-        cards = curate(body.profile, pool, body.novelty_level, body.count)
+        cards = curate(body.profile, pool, body.novelty_level, body.count, strategy=strategy)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Curator error: {exc}")
 
@@ -26,7 +29,7 @@ def get_cards(body: CardsRequest) -> CardsResponse:
     session_id = save_session(body.profile, {
         "pool_size": len(pool),
         "requested_count": body.count,
-        "novelty_strategy": novelty._STRATEGY,
+        "novelty_strategy": strategy,
         "novelty_banding": banding.BANDING_MODE,
         "llm_provider": llm_client.LLM_PROVIDER,
         "llm_model": llm_client.LLM_MODEL,

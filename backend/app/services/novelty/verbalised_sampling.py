@@ -35,6 +35,7 @@ from app.services.novelty.banding import LEVELS, select_band, to_places
 logger = logging.getLogger(__name__)
 
 TAG = "verbalised_sampling"
+SUMMARY = "The LLM states how typical each place is; novelty = 1 - typicality. One LLM call per deck."
 LIST_SIZE = 10           # "top-10 list" in the typicality definition
 MIN_COVERAGE = 0.9       # share of candidates the reply must score
 DESCRIPTION_CHARS = 100  # descriptions are cut to about this length
