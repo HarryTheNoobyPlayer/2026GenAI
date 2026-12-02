@@ -1,6 +1,8 @@
 """Switching the novelty strategy at runtime: the router, PUT /admin/strategy, POST /cards and the preview."""
 import json
+import math
 import random
+import re
 from collections import Counter
 
 import pytest
@@ -8,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.db import database, queries
 from app.services import novelty
-from app.services.novelty import repeated_sampling
+from app.services.novelty import embedding_distance, repeated_sampling
 
 BODY = {"profile": {"destination": "Amsterdam", "dates": "3 days"}}
 
@@ -71,7 +73,7 @@ def test_available_describes_the_registered_strategies():
     listed = {s["name"]: s for s in novelty.available()}
     assert set(listed) == set(novelty._MODULES)
     assert listed["llm"]["measures_score"] is False
-    for name in ("verbalised_sampling", "repeated_sampling"):
+    for name in ("verbalised_sampling", "repeated_sampling", "embedding_distance"):
         assert listed[name]["measures_score"] is True and listed[name]["summary"]
 
 
@@ -99,7 +101,8 @@ def test_admin_switch_changes_the_strategy_of_new_decks(client, fake_llm):
     config = client.get("/admin/overview").json()["config"]
     assert config["novelty_strategy"] == "verbalised_sampling"
     assert config["novelty_strategy_default"] == novelty.default()
-    assert {s["name"] for s in config["novelty_strategies"]} >= {"llm", "verbalised_sampling", "repeated_sampling"}
+    assert {s["name"] for s in config["novelty_strategies"]} >= {
+        "llm", "verbalised_sampling", "repeated_sampling", "embedding_distance"}
 
     first = client.post("/cards", json=BODY).json()
     assert len(fake.calls) == 1
@@ -117,6 +120,36 @@ def test_admin_switch_changes_the_strategy_of_new_decks(client, fake_llm):
 
     assert client.put("/admin/strategy", json={"strategy": "nope"}).status_code == 400
     assert novelty.active() == "repeated_sampling"
+
+
+def test_embedding_distance_is_switchable_and_makes_no_llm_call(client, fake_llm, monkeypatch):
+    def embed(texts):
+        """Place i sits i/14 of a quarter turn away from the traveller's interests."""
+        vectors = []
+        for text in texts:
+            match = re.search(r"Place (\d+)", text)
+            angle = int(match.group(1)) / 14 * math.pi / 2 if match else 0.0
+            vectors.append([math.cos(angle), math.sin(angle)])
+        return vectors
+
+    monkeypatch.setattr(embedding_distance, "default_embedder", embed)
+    fake = fake_llm(_reply)
+    body = {"profile": {**BODY["profile"], "activity_type": "art"}}
+
+    assert client.put("/admin/strategy", json={"strategy": "embedding_distance"}).status_code == 200
+    data = client.post("/cards", json=body).json()
+
+    assert fake.calls == []
+    assert Counter(c["novelty_level"] for c in data["cards"]) == {"low": 3, "medium": 3, "high": 3}
+    for card in data["cards"]:  # places 0-4 are nearest the interests, 10-14 farthest
+        assert card["novelty_level"] == ("low", "medium", "high")[int(card["name"].split()[-1]) // 5]
+    (session,) = queries.list_sessions()
+    assert session["novelty_strategy"] == "embedding_distance"
+
+    assert client.put("/admin/strategy", json={"strategy": "llm"}).status_code == 200
+    scored = client.post("/admin/preview?strategy=embedding_distance", json=body["profile"]).json()
+    assert scored["strategy"] == "embedding_distance"
+    assert scored["band_sizes"] == {"low": 5, "medium": 5, "high": 5}
 
 
 def test_switch_needs_the_admin_token(client, monkeypatch):

@@ -5,12 +5,13 @@ import TripInput from './components/TripInput'
 import ProfileConfirm from './components/ProfileConfirm'
 import SwipeDeck from './components/SwipeDeck'
 import RateCards from './components/RateCards'
+import SessionSurvey from './components/SessionSurvey'
 import Itinerary from './components/Itinerary'
 import Admin from './components/Admin'
 import PageTransition from './components/PageTransition'
 import { interpretRequest, fetchCards, buildItinerary } from './api/client'
 
-const STEPS = ['landing', 'input', 'confirm', 'swipe', 'rate', 'itinerary']
+const STEPS = ['landing', 'input', 'confirm', 'swipe', 'rate', 'survey', 'itinerary']
 
 // The research panel lives at /#admin; participants never get a link to it.
 export default function App() {
@@ -80,6 +81,10 @@ function Study() {
   }
 
   async function handleRatingsDone() {
+    setStep('survey')
+  }
+
+  async function handleSurveyDone() {
     setLoading(true)
     setError(null)
     try {
@@ -141,6 +146,10 @@ function Study() {
 
         {step === 'rate' && (
           <RateCards sessionId={session} cards={cards} onDone={handleRatingsDone} />
+        )}
+
+        {step === 'survey' && (
+          <SessionSurvey sessionId={session} onDone={handleSurveyDone} />
         )}
 
         {step === 'itinerary' && (

@@ -1,12 +1,14 @@
 # Phase 3 Handover — Implementing a Novelty Algorithm
 
-> **Status (November 2026).** Strategies 1 and 2 are implemented and registered
+> **Status (December 2026).** Strategies 1 and 2 are implemented and registered
 > (`verbalised_sampling`, `repeated_sampling`), with shared banding in `banding.py`.
-> Strategy 3 (embedding distance) exists as an **eval-only** signal
-> (`python -m eval.run_eval --suite calibration --embedding`), not as a live strategy,
-> because it measures a different construct. Strategies 4 and 5 are deliberately not
-> built: the novelty–appeal trade-off is the thing the study measures (analyse it post
-> hoc from the ratings), and a bandit would break the balanced measurement mix.
+> Strategy 3 (embedding distance) is next: registered as a live strategy, `curate()`
+> wrapper added, needs the embedding model integration completing.
+> Strategies 4 (Pareto frontier) and 5 (adaptive bandit) are not planned — the bandit
+> is unsuitable for a one-session between-subjects study.
+> The research question is algorithm comparison — which of the 4 strategies (`llm` control,
+> `verbalised_sampling`, `repeated_sampling`, `embedding_distance`) produces the highest
+> user-perceived novelty and serendipity.
 >
 > The measurement-phase deck is in place: `POST /cards` defaults to
 > `novelty_level: "mixed"` (even low/medium/high split, shuffled), the UI no longer lets
@@ -27,6 +29,8 @@ The pipeline is already modular. You do not need to touch routes, schemas, or th
 1. Write a new file in `backend/app/services/novelty/`
 2. Register it in `backend/app/services/novelty/__init__.py`
 3. Set `NOVELTY_STRATEGY=your_strategy` in `.env`
+
+The goal is to compare algorithms on user-perceived novelty and serendipity (A5). Every session logs its strategy name, so post-study analysis can slice by algorithm.
 
 ---
 
@@ -180,6 +184,8 @@ Embed places and the user's stated preferences; select places at a target distan
 
 **Risk:** Needs an embedding model. Distance in semantic space ≠ felt surprise. Install `sentence-transformers` and add to `requirements.txt`.
 
+**Status:** Registered as a live strategy (stub). Implement `novelty_scores(profile, pool)` and `curate()` in `embedding_distance.py`.
+
 ---
 
 ### 4. Pareto Frontier (`pareto_frontier.py`)
@@ -198,17 +204,7 @@ Score each candidate on novelty AND predicted appeal; keep only Pareto-optimal c
 
 ---
 
-### 5. Adaptive Bandit (`adaptive_bandit.py`)
-
-A Thompson-sampling bandit treats each novelty band as an arm. After enough swipes, it adjusts the mix of novelty levels shown based on the user's keep/skip behaviour.
-
-**How:**
-- Maintain `alpha[band]` and `beta[band]` per user (stored in SQLite)
-- Keep swipe → `alpha[band] += 1`, skip → `beta[band] += 1`
-- At each round, sample from Beta(alpha, beta) for each band; show more cards from the band with the highest sample
-- `novelty_score` comes from whichever base strategy is active
-
-**Important:** Use this in the **adaptive phase** of the study only, not the measurement phase. During measurement you need a fixed balanced mix to get a clean novelty–appeal curve. The measurement phase should use a fixed 33/33/33 split across novelty bands.
+~~### 5. Adaptive Bandit~~ — removed. Unsuitable for a one-session between-subjects study; the personalisation never kicks in with a single session per user.
 
 ---
 

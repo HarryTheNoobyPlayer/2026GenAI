@@ -43,7 +43,8 @@ const KPI_COLUMNS = [
 function Config({ config }) {
   const items = [
     ['Banding', config.novelty_banding],
-    ['LLM', `${config.llm_provider} · ${config.llm_model}`], ['Data source', config.data_source],
+    ['LLM', `${config.llm_provider} · ${config.llm_model}`],
+    ['Data source', config.data_source],
   ]
   return (
     <dl className="admin-config">
@@ -59,11 +60,11 @@ function StrategySwitch({ config, onChanged }) {
   const strategies = config.novelty_strategies
   const active = strategies.find((s) => s.name === config.novelty_strategy)
 
-  async function handleChange(e) {
+  async function handleSwitch(strategy) {
     setBusy(true)
     setError(null)
     try {
-      await adminFetch('/strategy', { method: 'PUT', body: { strategy: e.target.value } })
+      await adminFetch('/strategy', { method: 'PUT', body: { strategy } })
       await onChanged()
     } catch (err) {
       setError(err.message)
@@ -74,12 +75,25 @@ function StrategySwitch({ config, onChanged }) {
 
   return (
     <div className="admin-strategy">
-      <label htmlFor="novelty-strategy">Novelty strategy for new decks</label>
-      <select id="novelty-strategy" className="field-input" value={config.novelty_strategy}
-        onChange={handleChange} disabled={busy}>
-        {!active && <option value={config.novelty_strategy}>{config.novelty_strategy} (not registered)</option>}
-        {strategies.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
-      </select>
+      <div className="admin-strategy-selector">
+        <span className="admin-strategy-label">Algorithm for new decks</span>
+        <div className="btn-group">
+          {strategies.map((s) => (
+            <button
+              key={s.name}
+              type="button"
+              className={`btn-group-item ${config.novelty_strategy === s.name ? 'selected' : ''}`}
+              onClick={() => handleSwitch(s.name)}
+              disabled={busy || config.novelty_strategy === s.name}
+            >
+              {s.name.replace(/_/g, ' ')}
+            </button>
+          ))}
+        </div>
+      </div>
+      {!active && (
+        <p className="rating-error">"{config.novelty_strategy}" is not a registered algorithm. Pick one above.</p>
+      )}
       {active?.summary && <p className="muted">{active.summary}</p>}
       {config.novelty_strategy !== config.novelty_strategy_default && (
         <p className="admin-note">
@@ -92,13 +106,13 @@ function StrategySwitch({ config, onChanged }) {
 }
 
 function Overview({ data, onExport, onReload }) {
-  const { totals, by_level: byLevel, by_constraint_count: byConstraints, novelty_check: b2, config } = data
+  const { totals, by_level: byLevel, by_strategy: byStrategy = [], novelty_check: b2, config } = data
   return (
     <>
       <section className="admin-section">
         <h3>Running configuration</h3>
-        <StrategySwitch config={config} onChanged={onReload} />
         <Config config={config} />
+        <StrategySwitch config={config} onChanged={onReload} />
         {!config.token_required && (
           <p className="admin-note">No ADMIN_TOKEN is set, so this panel is open to anyone who can reach the server.</p>
         )}
@@ -113,6 +127,20 @@ function Overview({ data, onExport, onReload }) {
           <div className="admin-tile"><span>{pct(totals.keep_rate)}</span>keep rate</div>
           <div className="admin-tile"><span>{pct(totals.serendipity_rate)}</span>serendipity</div>
         </div>
+      </section>
+
+      <section className="admin-section">
+        <h3>By algorithm (A5)</h3>
+        <Table
+          columns={[
+            { label: 'Algorithm', cell: (r) => r.strategy },
+            { label: 'Sessions', numeric: true, cell: (r) => r.sessions },
+            ...KPI_COLUMNS.filter((c) => !['Shown', 'Already knew'].includes(c.label)),
+            { label: 'B2 ρ', numeric: true, cell: (r) => r.novelty_check?.rho ?? '–' },
+          ]}
+          rows={byStrategy.map((r) => ({ key: r.strategy, ...r }))}
+          empty="No sessions yet."
+        />
       </section>
 
       <section className="admin-section">
@@ -132,20 +160,6 @@ function Overview({ data, onExport, onReload }) {
           {b2.note && ` — ${b2.note} (n = ${b2.n})`}
         </p>
         <p className="muted">The target is a clearly positive correlation.</p>
-      </section>
-
-      <section className="admin-section">
-        <h3>By number of constraints (A6)</h3>
-        <Table
-          columns={[
-            { label: 'Constraints', numeric: true, cell: (r) => num(r.constraint_count) },
-            { label: 'Sessions', numeric: true, cell: (r) => r.sessions },
-            { label: 'Pool size', numeric: true, cell: (r) => num(r.mean_pool_size) },
-            { label: 'Fill rate', numeric: true, cell: (r) => pct(r.fill_rate) },
-            ...KPI_COLUMNS.filter((c) => !['Shown', 'Swiped', 'Already knew'].includes(c.label)),
-          ]}
-          rows={byConstraints.map((r) => ({ key: String(r.constraint_count), ...r }))}
-        />
       </section>
 
       <button className="btn-secondary" onClick={onExport}>Download all cards as CSV</button>
@@ -173,7 +187,7 @@ function SessionDetail({ id, onBack, onDeleted }) {
 
   if (error) return <p className="rating-error">{error}</p>
   if (!data) return <p className="muted">Loading…</p>
-  const { session, cards } = data
+  const { session, cards, survey } = data
   const profile = Object.entries(session.profile).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))
 
   return (
@@ -188,6 +202,15 @@ function SessionDetail({ id, onBack, onDeleted }) {
           <div><dt>model</dt><dd>{num(session.llm_model)}</dd></div>
         </dl>
       </section>
+      {survey && (
+        <section className="admin-section">
+          <h3>Session survey</h3>
+          <dl className="admin-config">
+            <div><dt>Overall serendipity</dt><dd>{survey.overall_serendipity} / 5</dd></div>
+            <div><dt>Overall novelty</dt><dd>{survey.overall_novelty} / 5</dd></div>
+          </dl>
+        </section>
+      )}
       <section className="admin-section">
         <h3>Cards, in the order shown</h3>
         <Table

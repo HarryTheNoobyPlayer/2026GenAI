@@ -63,3 +63,10 @@ export const recordRating = (sessionId, placeId, noveltyLevel, appeal, surprise,
     session_id: sessionId, place_id: placeId, novelty_level: noveltyLevel,
     appeal, surprise, already_knew: alreadyKnew,
   })
+
+export const recordSurvey = (sessionId, overallSerendipity, overallNovelty) =>
+  post('/swipe/survey', {
+    session_id: sessionId,
+    overall_serendipity: overallSerendipity,
+    overall_novelty: overallNovelty,
+  })

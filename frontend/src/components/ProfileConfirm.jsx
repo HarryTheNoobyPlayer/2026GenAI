@@ -75,7 +75,7 @@ export default function ProfileConfirm({ profile, onConfirm, onBack, loading }) 
     { key: 'dates', label: 'Dates / duration', required: true },
     { key: 'budget_per_day', label: 'Budget per day (€)', type: 'number' },
     { key: 'distance_km', label: 'Max distance from centre (km)', type: 'number' },
-    { key: 'activity_type', label: 'Activity type' },
+    { key: 'activity_type', label: 'Desired activities' },
     { key: 'travel_style', label: 'Travel style' },
     { key: 'extra_wishes', label: 'Any specific wishes' },
   ]

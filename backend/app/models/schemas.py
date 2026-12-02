@@ -103,3 +103,9 @@ class AppealRating(BaseModel):
     appeal: int = Field(ge=1, le=5)
     surprise: int = Field(ge=1, le=5)
     already_knew: bool
+
+
+class SessionSurvey(BaseModel):
+    session_id: str
+    overall_serendipity: int = Field(ge=1, le=5)
+    overall_novelty: int = Field(ge=1, le=5)

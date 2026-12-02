@@ -70,5 +70,14 @@ def init_db() -> None:
                 rated_at        TEXT DEFAULT (datetime('now')),
                 FOREIGN KEY (session_id) REFERENCES sessions(session_id)
             );
+
+            CREATE TABLE IF NOT EXISTS session_surveys (
+                id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id           TEXT NOT NULL UNIQUE,
+                overall_serendipity  INTEGER NOT NULL,
+                overall_novelty      INTEGER NOT NULL,
+                submitted_at         TEXT DEFAULT (datetime('now')),
+                FOREIGN KEY (session_id) REFERENCES sessions(session_id)
+            );
         """)
         _migrate(conn)

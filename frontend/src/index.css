@@ -856,6 +856,9 @@ body {
 }
 .admin-tile span { font-size: 1.5rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
 
+.admin-strategy-selector { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.admin-strategy-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate); white-space: nowrap; }
+
 .admin-table-wrap { overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .admin-table th, .admin-table td { padding: 0.5rem 0.65rem; text-align: left; border-bottom: 1px solid var(--border); }
@@ -870,6 +873,5 @@ body {
 .admin-preview-form select.field-input { flex: 0 1 auto; min-width: 0; }
 
 .admin-strategy { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
-.admin-strategy label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate); }
 .admin-strategy p { font-size: 0.85rem; }
 .admin-danger { color: var(--skip); border-color: #f3c1c1; }

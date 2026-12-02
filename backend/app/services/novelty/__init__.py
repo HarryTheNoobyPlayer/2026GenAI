@@ -2,9 +2,10 @@
 Novelty strategy router.
 
 The active strategy is the curation algorithm:
-  llm                  plain LLM picker, no measured novelty (baseline)
+  llm                  plain LLM picker, no measured novelty (control)
   verbalised_sampling  LLM states how typical each place is; novelty = 1 - typicality
   repeated_sampling    plain picker run N times; novelty = 1 - pick frequency
+  embedding_distance   cosine distance from user preference vector; no LLM call
 
 NOVELTY_STRATEGY in .env is the strategy the server starts with. set_active()
 switches it while the server runs (admin panel, PUT /admin/strategy). The switch
@@ -19,9 +20,6 @@ whatever the active one is; None (default) means the active strategy:
   curate_mixed(profile, pool, count)           a balanced low/medium/high deck in random
                                                order (the measurement-phase 33/33/33 mix)
   score_pool(profile, pool)                    the novelty score of every place in the pool
-
-embedding_distance.py is not a strategy here: it is a second, independent novelty
-signal used by the eval script only (see eval/README.md).
 
 Adding a new strategy:
   1. Create services/novelty/<name>.py with curate(profile, pool, novelty_level, count) -> list[Place]
@@ -48,6 +46,7 @@ _MODULES = {
     "llm": "app.services.novelty.llm_curator",
     "verbalised_sampling": "app.services.novelty.verbalised_sampling",
     "repeated_sampling": "app.services.novelty.repeated_sampling",
+    "embedding_distance": "app.services.novelty.embedding_distance",
 }
 
 
