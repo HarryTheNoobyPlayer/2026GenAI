@@ -41,10 +41,10 @@ export async function adminFetch(path, { method = 'GET', body, raw = false } = {
 
 export const interpretRequest = (text) => post('/interpret', { text })
 
-// Longer timeout: the first request for a new city fetches its places (~15-60 s), then it's cached.
+// A cold place lookup and provider retries during repeated sampling can take several minutes.
 // The novelty level is not sent: the server deals a balanced low/medium/high deck.
 export const fetchCards = (profile, count = 9) =>
-  post('/cards', { profile, count }, 120000)
+  post('/cards', { profile, count }, 300000)
 
 export const buildItinerary = (profile, keptPlaces) =>
   post('/itinerary', { profile, kept_places: keptPlaces })
