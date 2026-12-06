@@ -1,0 +1,46 @@
+profile_id,city,hard_filters,distance,readable,type_cap,pool,constraint_count
+Amsterdam|museums|C2,4613,4613,4613,4612,464,40,2
+Amsterdam|museums|C3,4613,167,167,167,60,40,3
+Amsterdam|museums|C4,4613,167,167,167,60,40,4
+Amsterdam|museums|C5,4613,167,133,133,60,40,5
+Amsterdam|museums|C6,4613,167,133,133,60,40,6
+Amsterdam|food|C2,4613,4613,4613,4612,464,40,2
+Amsterdam|food|C3,4613,2665,2665,2664,63,40,3
+Amsterdam|food|C4,4613,2665,2665,2664,63,40,4
+Amsterdam|food|C5,4613,2665,1483,1482,61,40,5
+Amsterdam|food|C6,4613,2665,1483,1482,61,40,6
+Amsterdam|parks|C2,4613,4613,4613,4612,464,40,2
+Amsterdam|parks|C3,4613,132,132,132,32,32,3
+Amsterdam|parks|C4,4613,132,132,132,32,32,4
+Amsterdam|parks|C5,4613,132,31,31,30,30,5
+Amsterdam|parks|C6,4613,132,31,31,30,30,6
+"Lisbon, Portugal|museums|C2",5570,5570,5570,5563,484,40,2
+"Lisbon, Portugal|museums|C3",5570,158,158,158,60,40,3
+"Lisbon, Portugal|museums|C4",5570,158,158,158,60,40,4
+"Lisbon, Portugal|museums|C5",5570,158,66,66,50,40,5
+"Lisbon, Portugal|museums|C6",5570,158,66,66,50,40,6
+"Lisbon, Portugal|food|C2",5570,5570,5570,5563,484,40,2
+"Lisbon, Portugal|food|C3",5570,3827,3827,3820,64,40,3
+"Lisbon, Portugal|food|C4",5570,3827,3827,3820,64,40,4
+"Lisbon, Portugal|food|C5",5570,3827,1380,1377,63,40,5
+"Lisbon, Portugal|food|C6",5570,3827,1380,1377,63,40,6
+"Lisbon, Portugal|parks|C2",5570,5570,5570,5563,484,40,2
+"Lisbon, Portugal|parks|C3",5570,154,154,154,31,31,3
+"Lisbon, Portugal|parks|C4",5570,154,154,154,31,31,4
+"Lisbon, Portugal|parks|C5",5570,154,24,24,24,24,5
+"Lisbon, Portugal|parks|C6",5570,154,24,24,24,24,6
+"Ghent, Belgium|museums|C2",1611,1611,1611,1611,351,40,2
+"Ghent, Belgium|museums|C3",1611,43,43,43,43,40,3
+"Ghent, Belgium|museums|C4",1611,43,43,43,43,40,4
+"Ghent, Belgium|museums|C5",1611,43,37,37,37,37,5
+"Ghent, Belgium|museums|C6",1611,43,37,37,37,37,6
+"Ghent, Belgium|food|C2",1611,1611,1611,1611,351,40,2
+"Ghent, Belgium|food|C3",1611,838,838,838,61,40,3
+"Ghent, Belgium|food|C4",1611,838,838,838,61,40,4
+"Ghent, Belgium|food|C5",1611,838,606,606,61,40,5
+"Ghent, Belgium|food|C6",1611,838,606,606,61,40,6
+"Ghent, Belgium|parks|C2",1611,1611,1611,1611,351,40,2
+"Ghent, Belgium|parks|C3",1611,150,150,150,30,30,3
+"Ghent, Belgium|parks|C4",1611,150,150,150,30,30,4
+"Ghent, Belgium|parks|C5",1611,150,55,55,30,30,5
+"Ghent, Belgium|parks|C6",1611,150,55,55,30,30,6

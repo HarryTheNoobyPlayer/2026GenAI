@@ -1,0 +1,55 @@
+# Constraint-ladder simulation (`simulation/`)
+
+**Question:** how does the number of constraints a traveller states change the novelty
+of the deck each of the four novelty algorithms deals?
+
+Self-contained: it imports the app's pipeline (`overpass_pool`, `osm_pool`, `novelty`,
+`interpreter.count_constraints`) and changes none of its files. Nothing goes into the app's
+SQLite database.
+
+## Design
+
+| | |
+|---|---|
+| Families | 3 cities (Amsterdam; Lisbon, Portugal; Ghent, Belgium) x 3 themes (museums, food, parks) = 9 travellers with fixed true preferences |
+| Ladder | C2 destination + dates, C3 + activity, C4 + indoor/outdoor, C5 + distance 2 km, C6 + companion (hard constraints first) |
+| Strategies | `llm` (control), `verbalised_sampling`, `repeated_sampling` (10 runs), `embedding_distance` |
+| Data | live Overpass pools (cached in `backend/.osm_cache/`), real LLM (`.env`: Groq) and Gemini embeddings |
+| Objective novelty | from OSM, strategy-independent: `o = 1 - 0.5*notable - 0.5*min(1, log(1+fame)/log(1+p99))` |
+| Simulated testers | rule-based model in `users.py`, parameters in `config.USER_PARAMS`, varied in `config.SENSITIVITY` |
+
+## Run
+
+```bash
+cd backend
+.venv/Scripts/python -m simulation.collect --pools-only          # pools only, no keys
+.venv/Scripts/python -m simulation.collect --rs-runs 10          # all strategies; stops a strategy at a daily quota
+.venv/Scripts/python -m simulation.collect --strategies repeated_sampling --rs-runs 10 --wait-on-quota
+                                                                 # waits for Groq's rolling 24 h token window instead
+.venv/Scripts/python -m simulation.analyse                       # offline: summary.json, tables, figures
+SIM_EXCLUDE=repeated_sampling .venv/Scripts/python -m simulation.analyse   # leave an algorithm out (report: future research)
+.venv/Scripts/python -m simulation.report                        # Word report from summary.json
+```
+
+`collect` is resumable: finished (profile, strategy) entries are skipped, failed ones are retried
+on the next run. Levels run in the order C2, C3, C5, C4, C6 (`--level-order`), most informative first.
+`throttle.py` waits out per-minute 429s and detects daily quotas; `embed_cache.py` embeds each text
+once (Gemini's free tier allows 1,000 texts a day).
+
+Free-tier budget: Groq allows 200,000 tokens a day per account (llm ~5.5k tokens per deck,
+verbalised_sampling ~3k, repeated_sampling ~23k with 10 runs).
+
+## Output (`simulation/results/`)
+
+- `raw/pools.json` - every profile's pool funnel and its 40 places with objective novelty and relevance
+- `raw/strategy_<name>.jsonl` - per profile: the strategy's pool scores (or the llm deck), time, LLM calls
+- `summary.json` - by-level means with family-bootstrap CIs, within-family slopes, slope differences
+  vs the llm control, sensitivity analysis, power analysis
+- `tables/*.csv`, `figures/*.png`
+- `Constraints_and_Novelty_Simulation_Report.docx` - the research report (`simulation.report`)
+
+## Caveats
+
+Simulated testers only translate deck properties into ratings under stated assumptions; they are not
+evidence about real people. The algorithmic results (pool funnel, deck novelty, score validity) are
+measured on real data with the real model.

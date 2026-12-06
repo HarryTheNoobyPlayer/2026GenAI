@@ -1,0 +1,36 @@
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 20 (default)
+[embedding_distance] Lisbon, Portugal|food|C5 r0: ok 2.63s, 0 calls
+[embedding_distance] Lisbon, Portugal|food|C6 r0: ok 2.16s, 0 calls
+[embedding_distance] Lisbon, Portugal|parks|C2 r0: ok 2.29s, 0 calls
+  ! embedding_distance Lisbon, Portugal|parks|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|parks|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Lisbon, Portugal|parks|C3 r0: ok 1.35s, 0 calls
+[embedding_distance] Lisbon, Portugal|parks|C4 r0: ok 0.01s, 0 calls
+[embedding_distance] Lisbon, Portugal|parks|C5 r0: ok 1.28s, 0 calls
+[embedding_distance] Lisbon, Portugal|parks|C6 r0: ok 0.01s, 0 calls
+[embedding_distance] Ghent, Belgium|museums|C2 r0: ok 1.59s, 0 calls
+  ! embedding_distance Ghent, Belgium|museums|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Ghent, Belgium|museums|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Ghent, Belgium|museums|C3 r0: ok 1.59s, 0 calls
+[embedding_distance] Ghent, Belgium|museums|C4 r0: ok 0.01s, 0 calls
+[embedding_distance] Ghent, Belgium|museums|C5 r0: ok 0.69s, 0 calls
+[embedding_distance] Ghent, Belgium|museums|C6 r0: ok 0.01s, 0 calls
+[embedding_distance] Ghent, Belgium|food|C2 r0: ok 0.02s, 0 calls
+[embedding_distance] Ghent, Belgium|food|C3 r0: ok 1.62s, 0 calls
+[embedding_distance] Ghent, Belgium|food|C4 r0: ok 0.01s, 0 calls
+  ! embedding_distance Ghent, Belgium|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Ghent, Belgium|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Ghent, Belgium|food|C5 r0: ok 1.64s, 0 calls
+[embedding_distance] Ghent, Belgium|food|C6 r0: ok 1.42s, 0 calls
+[embedding_distance] Ghent, Belgium|parks|C2 r0: ok 0.02s, 0 calls
+[embedding_distance] Ghent, Belgium|parks|C3 r0: ok 1.49s, 0 calls
+[embedding_distance] Ghent, Belgium|parks|C4 r0: ok 0.01s, 0 calls
+[embedding_distance] Ghent, Belgium|parks|C5 r0: ok 1.57s, 0 calls
+[embedding_distance] Ghent, Belgium|parks|C6 r0: ok 0.01s, 0 calls
+Embedding cache: {'hits': 495, 'misses': 535, 'model': 'gemini-embedding-001'}
