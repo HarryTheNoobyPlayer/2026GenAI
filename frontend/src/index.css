@@ -579,6 +579,20 @@ body {
   color: var(--slate);
 }
 
+.card-maps-link {
+  align-self: flex-start;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: #A5AF79;
+  text-underline-offset: 3px;
+}
+
+.card-maps-link:hover {
+  text-decoration-color: #E8A07C;
+}
+
 .card-tags {
   display: flex;
   flex-wrap: wrap;

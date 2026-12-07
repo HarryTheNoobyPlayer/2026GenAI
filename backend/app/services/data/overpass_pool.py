@@ -47,7 +47,7 @@ from pathlib import Path
 import httpx
 
 from app.models.schemas import TripProfile
-from app.services.data import osm_pool
+from app.services.data import activity_types, osm_pool
 
 logger = logging.getLogger(__name__)
 
@@ -365,14 +365,15 @@ def _cap_per_type(places: list[dict], cap: int, rng: random.Random) -> list[dict
     return [p for row in zip_longest(*capped) for p in row if p is not None]
 
 
-def get_candidate_pool(profile: TripProfile) -> list[dict]:
+def get_candidate_pool(profile: TripProfile, cap: int = osm_pool.POOL_CAP) -> list[dict]:
     data = _fetch(profile.destination)
     if data is None:
         logger.warning("No Overpass data for %r; falling back to the mock pool", profile.destination)
         from app.services.data.mock_pool import get_candidate_pool as mock_get
         return mock_get(profile)
 
-    places = osm_pool._apply_filters(data["places"], profile)
+    types = activity_types.types_for_activity(profile.activity_type)
+    places = osm_pool._apply_filters(data["places"], profile, types)
     if profile.distance_km:
         places = [p for p in places if p.get("distance_km", 0.0) <= profile.distance_km]
     # The cards are in English: leave out places whose name exists only in another script,
@@ -385,6 +386,6 @@ def get_candidate_pool(profile: TripProfile) -> list[dict]:
                        len(readable), len(places), profile.destination)
     # Seeded per destination: the same profile gets the same pool (reproducible runs).
     places = _cap_per_type(places, PER_TYPE_CAP, random.Random(profile.destination.lower().strip()))
-    pool = osm_pool._trim_pool(places, profile, osm_pool.POOL_CAP)
+    pool = osm_pool._trim_pool(places, profile, cap, types)
     logger.info("Overpass pool for %r: %d of %d places", profile.destination, len(pool), len(data["places"]))
     return pool

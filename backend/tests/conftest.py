@@ -55,3 +55,10 @@ def profile() -> TripProfile:
 def pool() -> list[dict]:
     """The 15 hardcoded Amsterdam places (fresh copies)."""
     return [dict(p) for p in MOCK_POOL]
+
+
+@pytest.fixture(autouse=True)
+def no_activity_type_lookup(monkeypatch):
+    """The pool filter's LLM lookup of place types answers None (words only) unless a test installs its own."""
+    from app.services.data import activity_types
+    monkeypatch.setattr(activity_types, "types_for_activity", lambda activity: None)

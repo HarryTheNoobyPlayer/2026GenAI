@@ -23,12 +23,13 @@ backend/           FastAPI + Uvicorn, Python 3.14
     services/
       llm_client.py      Shared OpenAI-compatible client (LLM_PROVIDER: groq | ollama | opencode-go)
       interpreter.py     LLM: text → TripProfile
-      pool_filter.py     Delegates to services/data/
+      pool_filter.py     Candidates (services/data/) → Google check → trim to 40
       curator.py         Delegates to services/novelty/
       itinerary.py       LLM: kept places → timed itinerary
-      places_verifier.py Google Places rating + budget check
+      places_verifier.py Google Places: exists, open, rating, budget; disk-cached
       data/
         __init__.py      Router — DATA_SOURCE env var
+        activity_types.py LLM: activity text → fitting OSM place types, disk-cached
         mock_pool.py     Hardcoded Amsterdam fallback
         osm_pool.py      Live Nominatim fetch, disk-cached
         overpass_pool.py One Overpass query per city (recommended)
@@ -48,9 +49,9 @@ backend/           FastAPI + Uvicorn, Python 3.14
 | Step | Who | What |
 |---|---|---|
 | 1. Interpret | LLM | Free text → TripProfile (user confirms) |
-| 2. Filter | Code | Hard constraints prune OSM pool; relevance-ranked trim to 40 |
-| 3. Curate | LLM | Scores the pool for novelty; deals a balanced low/medium/high deck |
-| 4. Verify | Code | Google Places checks rating + budget |
+| 2. Filter | Code | Hard constraints prune OSM pool; 80 relevance-ranked candidates |
+| 3. Verify | Code | Google Places drops missing, closed, low-rated, over-budget places; trim to 40 |
+| 4. Curate | LLM | Scores the pool for novelty; deals a balanced low/medium/high deck |
 | 5. Swipe | User | Right = keep, left = skip; logged to SQLite |
 | 6. Rate | User | Appeal + surprise (1–5) and "already knew", for every card shown |
 | 7. Itinerary | LLM | Kept places → day-by-day timed schedule |
@@ -96,11 +97,13 @@ System (not user-controlled): novelty level and algorithm — these are the expe
 
 **Novelty levels:** low / medium / high — set by the system, not the user. The frontend must never ask for or display a level. `POST /cards` defaults to `novelty_level: "mixed"`: the count is split evenly over the three levels and shuffled. Each card keeps its own level and measured `novelty_score`. The active algorithm is logged per session so results can be compared across strategies.
 
-**Relevance-ranked trim:** OSM returns ~200 places per city. Before sending to the LLM curator, places are scored against the profile (activity type, companion type, time of day, travel style) and trimmed to the top 40 with a category diversity cap (max 40% per category). Fits within Groq's 8k token/min rate limit.
+**Activity matching:** no synonym lists. `data/activity_types.py` asks the LLM once which of the ~21 fetched OSM place types fit the activity text ("hiking, animals" → park, zoo, …), at temperature 0, cached per phrase in `backend/.osm_cache/activity_types.json` so every strategy gets the same pool. A place matches if it is one of those types or its tags contain the request's words; if the lookup fails, words only.
+
+**Relevance-ranked trim:** places are scored against the profile (activity type, companion type, time of day, travel style). The data source returns the top 80 candidates; after the Google check, `pool_filter` trims to 40. No place type (zoo, garden, restaurant…) may exceed 40% of the pool, and places matching nothing in the profile are left out; both give way only to keep 15 places. Fits within Groq's 8k token/min rate limit.
 
 **OSM disk cache:** Nominatim is rate-limited to 1 req/s; a full city fetch takes ~20s. Results are cached to `backend/.osm_cache/` and reused across server restarts.
 
-**Google Places verifier:** checks rating (default ≥ 3.5) and price level against budget. Skips gracefully if `GOOGLE_PLACES_API_KEY` is unset or billing not enabled.
+**Google Places verifier:** runs on the candidates before the deck is dealt, so dropped places are replaced. Drops places with no Google listing within 250 m sharing a name word (cities and streets don't count), closed places, rating < 3.5 (with ≥ 10 reviews) and price level over budget. Results cached 30 days in `backend/.places_cache/`. On API errors places are kept unverified; a daily-quota 429 pauses lookups for 15 min. Skips if `GOOGLE_PLACES_API_KEY` is unset. The project's Text Search quota is 100 requests/day.
 
 ## KPIs (RQ focus)
 

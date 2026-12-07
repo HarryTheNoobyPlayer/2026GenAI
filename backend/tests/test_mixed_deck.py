@@ -104,7 +104,6 @@ def test_cards_route_defaults_to_mixed_deck(monkeypatch, tmp_path, fake_llm, num
     database.init_db()
     monkeypatch.setattr(novelty, "_STRATEGY", "verbalised_sampling")
     monkeypatch.setattr(cards_route, "filter_pool", lambda profile: numbered_pool)
-    monkeypatch.setattr(cards_route, "verify_shortlist", lambda cards, profile: cards)
     fake_llm(_vs_reply)
 
     client = TestClient(app)

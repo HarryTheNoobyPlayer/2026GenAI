@@ -1,179 +1,121 @@
 # Swipe to Discover
 
-AI-powered travel discovery app that helps users find hidden gems and off-the-beaten-path places. Users enter a travel request; a pipeline interprets it, fetches real places from OpenStreetMap, and curates recommendations at varying novelty levels. Every swipe is logged as data for the research study.
+A travel app for finding hidden gems. You describe a trip in plain language, swipe through real places from OpenStreetMap, rate them, and get a day-by-day itinerary from the places you kept.
 
-## Research Focus
+It is also a research tool. It compares four algorithms that decide how *novel* (well-known vs. off the beaten path) each place is, and logs every swipe and rating so the algorithms can be compared.
 
-**RQ (primary):** Which novelty algorithm produces the highest user-perceived novelty and serendipity in AI-curated travel recommendations?
+**Research question:** which novelty algorithm produces the highest user-perceived novelty and serendipity in AI-curated travel recommendations?
 
-Algorithms compared: `llm` (control), `verbalised_sampling`, `repeated_sampling`, `embedding_distance`.
+## How it works
 
-## Architecture
-
-```
-frontend/          React + Vite
-  src/
-    App.jsx                     State machine (landing → input → confirm → swipe → rate → survey → itinerary)
-    components/
-      Landing.jsx               Hero page with animated swipe demo
-      Navbar.jsx + StepDots     Navigation bar + bottom step indicator
-      TripInput.jsx             Free-text trip request form
-      ProfileConfirm.jsx        Editable profile + constraint pickers
-      SwipeDeck.jsx             Swipe cards with drag + button interaction
-      RateCards.jsx             Per-card appeal / surprise / already-knew ratings
-      SessionSurvey.jsx         End-of-session overall serendipity + novelty questions
-      Itinerary.jsx             Day-by-day timed itinerary view
-      PageTransition.jsx        Directional fade + slide between screens
-      BgCanvas.jsx              Bouncing orbs with collision glow effect
-    api/client.js               Typed fetch wrappers for all endpoints
-
-backend/           FastAPI + Uvicorn
-  app/
-    main.py                     Entry point, mounts routers
-    routes/                     HTTP endpoints
-    models/schemas.py           Pydantic request/response models
-    db/                         SQLite schema and query helpers
-    services/
-      llm_client.py             Shared Groq client + response cleaning
-      interpreter.py            LLM: free text → trip profile
-      pool_filter.py            Delegates to active data source
-      curator.py                Delegates to active novelty strategy
-      itinerary.py              LLM: kept places → day-by-day itinerary
-      places_verifier.py        Google Places: rating + budget check
-      data/
-        __init__.py             Router — set DATA_SOURCE in .env
-        mock_pool.py            Hardcoded Amsterdam places (fallback)
-        osm_pool.py             Live Nominatim/OSM fetch with disk cache
-      novelty/
-        __init__.py             Router — NOVELTY_STRATEGY in .env, or switch in the admin panel
-        llm_curator.py          Control: LLM picks by description, nominal scores
-        verbalised_sampling.py  LLM states typicality; novelty = 1 - typicality
-        repeated_sampling.py    Picker run N times; novelty = 1 - pick frequency
-        embedding_distance.py   Cosine distance from user preference vector; no LLM call
-        banding.py              Scores → low/medium/high bands, balanced mixed deck
-  eval/                         Model evaluation script (see eval/README.md)
-```
-
-### Pipeline
-
-| Step | Who | What |
+| Step | Who | What happens |
 |---|---|---|
-| 1. Interpret | LLM | Text request → trip profile (user confirms) |
-| 2. Filter | Code | Hard constraints prune OSM pool; relevance-ranked trim to 40 |
-| 3. Curate | LLM | Scores the pool for novelty, deals a balanced low / medium / high deck |
-| 4. Verify | Code | Google Places checks rating + budget (requires billing) |
-| 5. Swipe | User | Right = keep, left = skip; every swipe logged |
-| 6. Rate | User | Appeal, surprise (1–5) and "already knew" for every card shown |
-| 7. Survey | User | Overall serendipity + overall novelty (1–5), once per session |
-| 8. Itinerary | LLM | Kept places → day-by-day timed schedule |
+| 1. Describe | User | Types a trip request, e.g. *"Relaxed weekend in Amsterdam, we like art and food"* |
+| 2. Interpret | AI | Turns the text into a trip profile: destination, dates, budget, activity, companions, indoor/outdoor, time of day |
+| 3. Confirm | User | Checks the profile and fixes anything wrong |
+| 4. Find places | Code | Fetches every named place in the city from OpenStreetMap (cached per city) |
+| 5. Filter | Code + AI | Removes places that break the trip's rules (too far, wrong activity, indoor vs. outdoor). The AI picks which kinds of places fit the activity, e.g. *"hiking, animals"* → parks, zoos, nature reserves. Keeps the 80 best matches |
+| 6. Verify | Code | Checks each place on Google Places. Drops places that don't exist, are closed, are rated below 3.5 or are over budget |
+| 7. Trim | Code | Keeps the 40 most relevant places, with no single kind of place (zoos, restaurants…) over 40% |
+| 8. Score novelty | Algorithm | The active algorithm gives each place a novelty score from 0 (very typical) to 1 (very novel) |
+| 9. Deal the deck | Code | Splits the places into low / medium / high novelty and deals an equal number of each, shuffled. The user never sees the levels |
+| 10. Swipe | User | Right = keep, left = skip. Each card has a Google Maps link |
+| 11. Rate | User | Rates every card for appeal and surprise (1–5), and ticks "I already knew this place" |
+| 12. Survey | User | Two questions on the experience as a whole: overall serendipity and overall novelty |
+| 13. Itinerary | AI | Turns the kept places into a timed day-by-day plan |
 
-## Tech Stack
+## The novelty algorithms
 
-| Layer | Technology |
+Every algorithm sees the same 40 places and answers one question: *how novel is each place for this traveller?* Only the way they measure it differs.
+
+| Algorithm | How it decides novelty | Cost |
+|---|---|---|
+| `llm` (control) | The AI is simply asked to pick "low", "medium" and "high" novelty places. It doesn't score places, so this is the baseline to beat. | 1 AI call per level |
+| `verbalised_sampling` | The AI is asked, for every place: *how likely is a typical guidebook to recommend this?* Novelty = 1 − that likelihood. | 1 AI call per deck |
+| `repeated_sampling` | The AI is asked to pick its favourite places for the traveller 20 times. Places it picks often are typical; places it rarely picks are novel. Novelty = 1 − how often it was picked. | 20 AI calls per deck (slow) |
+| `embedding_distance` | No AI chat. Each place and the traveller's interests are turned into vectors (embeddings) that capture meaning. Places far from the stated interests are more novel. | Embedding requests only, no AI chat call |
+
+Places are shown in a shuffled order and under short codes, so the AI can't favour places just because they come first or have a known ID.
+
+The algorithm is never shown to testers. It is set with `NOVELTY_STRATEGY` in `.env`, or switched in the admin panel (Overview → "Algorithm for new decks"). The admin switch lasts until the backend restarts. Every session records which algorithm dealt it.
+
+## What is measured
+
+| Measure | Meaning |
 |---|---|
-| LLM | `LLM_PROVIDER`: Groq, local Ollama (Qwen 3) or OpenCode Go |
-| Backend | FastAPI + Uvicorn, Python 3.14 |
-| Frontend | React + Vite, Plus Jakarta Sans + Fraunces fonts |
-| Storage | SQLite (`backend/swipe.db`) |
-| Place data | OpenStreetMap via Nominatim (live, disk-cached per city) |
-| Place verification | Google Places API (requires billing enabled) |
-
-## Constraints
-
-Three types collected from the user:
-
-| Constraint | Type | Enforced by |
-|---|---|---|
-| Destination, dates | Hard | Pool fetch (Nominatim geocode) |
-| Budget per day | Hard | Places verifier (price level) |
-| Distance from centre | Hard | Pool filter |
-| Activity type | Hard | Tag filter on OSM pool |
-| Indoor / outdoor | Hard | Category filter on OSM pool |
-| Companion type | Soft | LLM curator context |
-| Time of day | Soft | LLM curator context |
-| Travel style | Soft | LLM curator context |
-| Extra wishes | Soft | LLM curator context |
-| Novelty level | System | Experimental variable — not user-controlled |
-
-## Key Concepts
-
-**Novelty levels:** low / medium / high — set by the system, not the user. This is one axis of the RQ. The UI never asks for a level and never shows one: every session gets a deck split evenly over the three levels in random order (`POST /cards` defaults to `novelty_level: "mixed"`). The active algorithm is logged per session so results can be compared across strategies.
-
-**Modular data + novelty layers:** swap the data source or novelty strategy via `.env` without touching routes or schemas:
-- `DATA_SOURCE=mock` — Amsterdam hardcoded places (no API needed)
-- `DATA_SOURCE=osm` — Live Nominatim fetch, disk-cached per city
-- `DATA_SOURCE=overpass` — one Overpass query per city (recommended)
-- `NOVELTY_STRATEGY=llm` — control, no measured novelty (default)
-- `NOVELTY_STRATEGY=verbalised_sampling` — measured novelty, one LLM call per deck (recommended)
-- `NOVELTY_STRATEGY=repeated_sampling` — measured novelty, N LLM calls; meant for offline calibration
-- `NOVELTY_STRATEGY=embedding_distance` — cosine distance from user preference vector; no LLM call
-
-`NOVELTY_STRATEGY` is the strategy the server starts with. To switch algorithms without a restart, use the admin panel (Overview → "Algorithm for new decks"); the switch lasts until the server restarts and every session logs the strategy that dealt it.
-
-**Relevance-ranked trim:** before sending to the curator, the full OSM pool (~200 places) is scored against the profile (activity type, companion type, time of day, travel style) and trimmed to the top 40 with a category diversity cap. Fits within Groq's 8k token/min rate limit.
-
-**OSM disk cache:** first fetch for a city takes ~20s (Nominatim rate limit). Results are cached to `backend/.osm_cache/` and reused across server restarts.
+| Keep rate | Right swipes ÷ all swipes, per algorithm and novelty level |
+| Serendipity rate | Share of cards rated 4+ on both appeal and surprise |
+| Algorithm comparison | Keep rate, mean surprise, serendipity rate and the survey answers, side by side per algorithm |
+| Constraint compliance | No card breaks the trip's hard rules |
+| Novelty check | Spearman correlation between an algorithm's novelty score and how surprised users actually were |
 
 ## Admin panel
 
-Open `http://localhost:5173/#admin` for the research view: running configuration with the algorithm switch, KPIs (A1, A4, A5, B2),
-every session with its cards, swipes and ratings, a CSV export, and a novelty preview that scores a whole
-candidate pool without logging anything. Set `ADMIN_TOKEN` in `.env` before putting the app anywhere
-other people can reach; without it the panel is open.
+Open `http://localhost:5173/#admin` (not linked from the app).
 
-## KPIs (RQ focus)
+- **Overview:** current setup, the algorithm switch, and the measures above
+- **Sessions:** every session with its cards, swipes and ratings; test sessions can be deleted
+- **Novelty preview:** scores a request with any algorithm without logging anything
+- **CSV export:** one row per card shown
 
-| KPI | What it measures |
-|---|---|
-| A1. Keep rate | Right swipes ÷ total swipes, per strategy and novelty level |
-| A4. Serendipity rate | Cards rated ≥ 4 on both appeal and surprise ÷ rated cards |
-| A5. Strategy comparison | Keep rate, mean surprise, serendipity rate, session-level novelty + serendipity — by algorithm |
-| B1. Constraint compliance | 0 failed hard-constraint checks |
-| B2. Novelty check | Spearman correlation between the logged `novelty_score` and user surprise rating |
+Set `ADMIN_TOKEN` in `.env` if other people can reach the app; without it the panel is open.
 
-## Development Phases
+## Project structure
 
-- [x] Phase 1 — Frontend + backend + API integration
-- [x] Phase 2 — OSM data integration (Nominatim, disk cache, relevance ranking)
-- [x] Phase 2b — Google Places verifier (skips gracefully until billing enabled)
-- [x] Phase 3 — Novelty algorithm: verbalised sampling, repeated sampling, eval suite, provider switch
-  - [ ] Run the eval on the study model (`backend/eval/README.md`) and review the draft interpreter labels
-- [x] **Phase 4 — Study instrumentation**
-  - [x] System-assigned balanced deck, novelty hidden from the user
-  - [x] Per-card appeal / surprise / already-knew rating step
-  - [x] End-of-session overall serendipity + novelty survey
-  - [x] Admin panel: algorithm selector, by-strategy KPI table, session survey display
-  - [x] `embedding_distance` as a live strategy (Gemini embeddings)
-  - [ ] Run pilot, check B2 on pilot data
+```
+frontend/                       React + Vite
+  src/components/               One component per screen (Landing, TripInput, ProfileConfirm,
+                                SwipeDeck, RateCards, SessionSurvey, Itinerary, Admin)
+backend/                        FastAPI + Uvicorn, Python 3.14
+  app/
+    routes/                     API endpoints: interpret, cards, swipe, itinerary, admin
+    db/                         SQLite (backend/swipe.db)
+    services/
+      interpreter.py            AI: text → trip profile
+      pool_filter.py            Candidates → Google check → trim to 40
+      places_verifier.py        Google Places check (cached 30 days)
+      itinerary.py              AI: kept places → itinerary
+      llm_client.py             Shared AI client (Groq, Ollama or OpenCode Go)
+      data/                     Place sources: overpass (recommended), osm, mock;
+                                activity_types.py maps activities to kinds of places
+      novelty/                  The four algorithms + banding.py (scores → low/medium/high)
+  eval/                         Model evaluation script (see eval/README.md)
+  tests/                        Offline tests (no network or API keys)
+```
 
-## Running Locally
+## Running locally
 
 ```bash
 # Backend
 cd backend
-source .venv/bin/activate   # Python 3.14 venv
-uvicorn app.main:app --reload
-# → http://localhost:8000  (docs at /docs)
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+uvicorn app.main:app --reload    # → http://localhost:8000 (API docs at /docs)
+pytest                           # offline tests
 
 # Frontend
 cd frontend
-npm run dev
-# → http://localhost:5173
+npm run dev                      # → http://localhost:5173
 ```
 
-## Environment Variables
+## Configuration (`.env`)
 
 ```env
-LLM_PROVIDER=groq          # groq | ollama | opencode-go
-GROQ_API_KEY=...           # for groq (opencode-go: OPENCODE_API_KEY; ollama: none)
-GOOGLE_PLACES_API_KEY=...  # Optional — enables Places verifier (needs billing)
-DATA_SOURCE=overpass       # overpass | osm | mock
-NOVELTY_STRATEGY=verbalised_sampling   # llm | verbalised_sampling | repeated_sampling | embedding_distance
-LLM_MODEL=qwen/qwen3.8-27b # override the provider's default model
+LLM_PROVIDER=groq                     # groq | ollama | opencode-go
+GROQ_API_KEY=...                      # or OPENCODE_API_KEY; none for Ollama
+LLM_MODEL=qwen/qwen3.8-27b            # optional: override the provider's default model
+DATA_SOURCE=overpass                  # overpass | osm | mock
+NOVELTY_STRATEGY=verbalised_sampling  # llm | verbalised_sampling | repeated_sampling | embedding_distance
+GOOGLE_PLACES_API_KEY=...             # optional: enables the Google check (needs billing)
+EMBEDDING_API_KEY=...                 # needed for embedding_distance (Google AI Studio key)
+ADMIN_TOKEN=...                       # optional: protects the admin panel
 ```
+
+Notes:
+- The Google check is skipped if no key is set. If Google's daily request limit is reached, places are let through unchecked for 15 minutes, and results already cached are still used.
+- Place data and Google results are cached in `backend/.osm_cache/` and `backend/.places_cache/`, so repeat requests are fast and free.
 
 ## Design
 
-- **Fonts:** Plus Jakarta Sans (UI) + Fraunces (display/serif)
-- **Palette:** `#FFEED6` bg · `#A5AF79` sage · `#E8A07C` terracotta · `#C2A68C` navbar · `#0f1b2d` navy
-- **Background:** Four colour orbs (`#00E0BA` · `#91008D` · `#FF3483` · `#FFCF00`) bouncing with physics + collision glow
+- **Fonts:** Plus Jakarta Sans (UI), Fraunces (headings)
+- **Colours:** `#FFEED6` background · `#A5AF79` sage · `#E8A07C` terracotta · `#C2A68C` navbar · `#0f1b2d` navy
+- **Background:** four bouncing colour orbs (`#00E0BA` · `#91008D` · `#FF3483` · `#FFCF00`) that glow when they collide

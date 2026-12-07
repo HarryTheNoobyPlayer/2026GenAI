@@ -9,5 +9,6 @@ dist/
 *.sqlite
 .DS_Store
 .osm_cache/
+.places_cache/
 .venv/
 backend/eval/results/

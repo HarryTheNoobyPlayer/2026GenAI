@@ -2,7 +2,6 @@ from fastapi import APIRouter, HTTPException
 from app.models.schemas import CardsRequest, CardsResponse
 from app.services.pool_filter import filter_pool
 from app.services.curator import curate
-from app.services.places_verifier import verify_shortlist
 from app.db.queries import save_session, save_cards
 from app.services import data, llm_client, novelty
 from app.services.novelty import banding
@@ -12,6 +11,8 @@ router = APIRouter(prefix="/cards", tags=["cards"])
 
 @router.post("", response_model=CardsResponse)
 def get_cards(body: CardsRequest) -> CardsResponse:
+    # Already checked against Google Places (see pool_filter), so the deck is
+    # dealt only from places that exist and are open.
     pool = filter_pool(body.profile)
     if not pool:
         raise HTTPException(status_code=404, detail="No places found for these constraints.")
@@ -23,8 +24,6 @@ def get_cards(body: CardsRequest) -> CardsResponse:
         cards = curate(body.profile, pool, body.novelty_level, body.count, strategy=strategy)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Curator error: {exc}")
-
-    cards = verify_shortlist(cards, body.profile)
 
     session_id = save_session(body.profile, {
         "pool_size": len(pool),

@@ -3,6 +3,17 @@ import { recordSwipe } from '../api/client'
 
 const THRESHOLD = 90
 
+// Name + address finds the place's own Google listing (photos, reviews);
+// fall back to the coordinates when there is no address.
+function mapsUrl(place) {
+  const query = place.address
+    ? `${place.name}, ${place.address}`
+    : place.lat != null && place.lon != null
+      ? `${place.lat},${place.lon}`
+      : place.name
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+}
+
 export default function SwipeDeck({ sessionId, cards, onDone }) {
   const [index, setIndex] = useState(0)
   const [lastSwipe, setLastSwipe] = useState(null)
@@ -135,6 +146,15 @@ export default function SwipeDeck({ sessionId, cards, onDone }) {
           <p className="card-category">{current.category}</p>
           <p className="card-description">{current.description}</p>
           <p className="card-address">{current.address}</p>
+          <a
+            className="card-maps-link"
+            href={mapsUrl(current)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            View on Google Maps ↗
+          </a>
           <div className="card-tags">
             {current.tags.map((t) => <span key={t} className="tag">{t}</span>)}
           </div>

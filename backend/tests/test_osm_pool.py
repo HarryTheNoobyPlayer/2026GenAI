@@ -81,10 +81,10 @@ PLACES = [
 ]
 
 
-def _filtered(activity):
+def _filtered(activity, types=None):
     from app.models.schemas import TripProfile
     profile = TripProfile(destination="Amsterdam", dates="3 days", activity_type=activity)
-    return {p["id"] for p in osm_pool._apply_filters(PLACES, profile)}
+    return {p["id"] for p in osm_pool._apply_filters(PLACES, profile, types)}
 
 
 def test_activity_filter_handles_plurals():
@@ -95,14 +95,28 @@ def test_activity_filter_handles_plurals():
     assert _filtered("markets") == {"dapper"}
 
 
-def test_activity_filter_phrase_words_and_synonyms():
+def test_activity_filter_phrase_and_words():
     assert _filtered("street art") == {"mural"}                 # whole phrase wins over its words
     assert _filtered("museums and food") == {"rijks", "foam", "pizza"}
-    assert _filtered("nightlife") == {"pub"}
     assert _filtered("restaurants") == {"pizza"}
-    assert _filtered("nature") == {"vondel"}
     assert _filtered("italian") == {"pizza"}
     assert _filtered("underwater basket weaving") == {p["id"] for p in PLACES}  # no match: filter skipped
+
+
+def test_activity_filter_adds_places_of_the_fitting_types():
+    # Types come from activity_types (an LLM lookup); here they are given directly.
+    assert _filtered("nightlife", ["bar", "pub", "nightclub"]) == {"pub"}
+    assert _filtered("nature", ["park", "garden", "nature_reserve"]) == {"vondel"}
+    assert _filtered("street art", ["artwork", "arts_centre"]) == {"mural", "paradiso"}
+    # Without types (lookup failed) only the words match.
+    assert _filtered("nightlife") == {p["id"] for p in PLACES}
+
+
+def test_fits_types_uses_the_osm_type_when_there_is_one():
+    farm = {"id": "f", "name": "Kinderboerderij", "category": "attraction", "tags": ["attraction", "zoo"],
+            "osm_type": "zoo"}
+    assert osm_pool._fits_types(farm, ["zoo", "park"])
+    assert not osm_pool._fits_types(farm, ["attraction"])  # its type is zoo, not attraction
 
 
 def test_relevance_prefers_activity_matches():

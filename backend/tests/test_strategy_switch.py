@@ -54,7 +54,6 @@ def client(monkeypatch, tmp_path, numbered_pool):
     database.init_db()
     for route in (admin, cards):
         monkeypatch.setattr(route, "filter_pool", lambda profile: numbered_pool)
-    monkeypatch.setattr(cards, "verify_shortlist", lambda shortlist, profile: shortlist)
     return TestClient(app)
 
 

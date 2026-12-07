@@ -21,6 +21,7 @@ from pathlib import Path
 import httpx
 
 from app.models.schemas import TripProfile
+from app.services.data import activity_types
 
 logger = logging.getLogger(__name__)
 
@@ -264,6 +265,17 @@ def _fetch_places(destination: str) -> list[dict]:
 
 
 POOL_CAP = 40  # max places sent to the LLM curator
+# A data source hands this many relevance-ranked candidates to the pool filter,
+# so places the Google check drops can be replaced before the trim to POOL_CAP.
+CANDIDATE_CAP = 80
+# Places that fit nothing in the profile (relevance below this) are left out,
+# as long as at least MIN_POOL places remain: a thin request gives a smaller
+# pool rather than unrelated filler.
+MIN_RELEVANCE = 1.0
+MIN_POOL = 15
+# No single place type (zoo, garden, restaurant, ...) may fill more than this
+# share of the pool, unless the pool would otherwise fall below MIN_POOL.
+MAX_TYPE_SHARE = 0.4
 
 # Keywords that hint at which categories fit each profile value
 _COMPANION_HINTS: dict[str, list[str]] = {
@@ -285,24 +297,6 @@ _STYLE_HINTS: dict[str, list[str]] = {
 }
 
 
-# What travellers say -> the category / tag words it should also match.
-_ACTIVITY_SYNONYMS: dict[str, list[str]] = {
-    "art":        ["museum", "gallery", "street art", "arts centre"],
-    "history":    ["museum", "attraction"],
-    "culture":    ["cultural", "museum", "theatre"],
-    "restaurant": ["food"],
-    "eating":     ["food"],
-    "dining":     ["food"],
-    "cuisine":    ["food"],
-    "drink":      ["bar", "pub"],
-    "nightlife":  ["bar", "pub", "nightclub"],
-    "nature":     ["outdoor", "park", "garden"],
-    "hiking":     ["outdoor", "park"],
-    "walking":    ["outdoor", "park", "garden"],
-    "shopping":   ["market"],
-    "sightseeing": ["attraction", "viewpoint"],
-    "view":       ["viewpoint"],
-}
 _ACTIVITY_STOPWORDS = {"and", "or", "the", "a", "an", "of", "in", "with", "to", "for", "some", "local", "good", "best"}
 
 
@@ -327,19 +321,40 @@ def _activity_phrase(activity: str) -> list[str]:
 
 
 def _activity_terms(activity: str) -> list[str]:
-    """Every word of the request (singular, no filler words) plus its synonyms."""
+    """Every word of the request, singular, without filler words."""
     terms: list[str] = []
     for raw in activity.lower().replace(",", " ").replace("/", " ").split():
         word = _singular(raw)
-        if len(word) < 3 or word in _ACTIVITY_STOPWORDS:
-            continue
-        for term in (word, *_ACTIVITY_SYNONYMS.get(word, []), *_ACTIVITY_SYNONYMS.get(raw, [])):
-            if term not in terms:
-                terms.append(term)
+        if len(word) >= 3 and word not in _ACTIVITY_STOPWORDS and word not in terms:
+            terms.append(word)
     return terms
 
 
-def _relevance_score(place: dict, profile: "TripProfile") -> float:
+def _place_type(place: dict) -> str:
+    """The OSM type (zoo, garden, ...), or the category for places without one."""
+    return place.get("osm_type") or place["category"]
+
+
+def _fits_types(place: dict, types: list[str] | None) -> bool:
+    """Whether the place is one of the activity's place types (see activity_types)."""
+    if not types:
+        return False
+    if place.get("osm_type"):
+        return place["osm_type"] in types
+    return _matches(place, [_TYPE_LABELS.get(t, t.replace("_", " ")) for t in types])
+
+
+def _activity_match(place: dict, activity: str, types: list[str] | None) -> float:
+    """4 when the whole phrase is in the place's tags, 3 for one of its words or place types, else 0."""
+    if _matches(place, _activity_phrase(activity)):
+        return 4.0
+    if _fits_types(place, types) or _matches(place, _activity_terms(activity)):
+        return 3.0
+    return 0.0
+
+
+def _relevance_score(place: dict, profile: "TripProfile", types: list[str] | None = None) -> float:
+    """types: the activity's place types from activity_types; None matches on its words only."""
     score = 0.0
     category = place["category"].lower()
     tags = {t.lower() for t in place["tags"]}
@@ -348,10 +363,7 @@ def _relevance_score(place: dict, profile: "TripProfile") -> float:
 
     # Activity type — strongest signal (weight 3; 4 when the whole phrase matches)
     if profile.activity_type:
-        if _matches(place, _activity_phrase(profile.activity_type)):
-            score += 4.0
-        elif _matches(place, _activity_terms(profile.activity_type)):
-            score += 3.0
+        score += _activity_match(place, profile.activity_type, types)
 
     # Companion type hints (weight 1)
     if profile.companion_type:
@@ -377,39 +389,38 @@ def _relevance_score(place: dict, profile: "TripProfile") -> float:
     return score
 
 
-def _trim_pool(places: list[dict], profile: "TripProfile", cap: int) -> list[dict]:
+def _trim_pool(places: list[dict], profile: "TripProfile", cap: int,
+               types: list[str] | None = None) -> list[dict]:
     """
-    Score each place for relevance to the profile, then return the top `cap`
-    with a diversity check so no single category dominates.
+    The `cap` places most relevant to the profile, at most MAX_TYPE_SHARE of
+    `cap` of any one place type. Places that fit nothing in the profile are left
+    out. Both limits give way only to keep MIN_POOL places.
     """
-    if len(places) <= cap:
-        return places
+    score = {p["id"]: _relevance_score(p, profile, types) for p in places}
+    relevant = [p for p in places if score[p["id"]] >= MIN_RELEVANCE]
+    if len(relevant) >= MIN_POOL:
+        places = relevant
+    scored = sorted(places, key=lambda p: score[p["id"]], reverse=True)  # stable: ties keep their order
 
-    scored = sorted(places, key=lambda p: _relevance_score(p, profile), reverse=True)
-
-    # Take top results but cap any single category at 40% of the total
-    max_per_category = max(1, cap * 2 // 5)
-    category_counts: dict[str, int] = {}
+    max_per_type = max(1, int(cap * MAX_TYPE_SHARE))
+    type_counts: dict[str, int] = {}
     result: list[dict] = []
-
+    over_cap: list[dict] = []
     for place in scored:
-        cat = place["category"]
-        if category_counts.get(cat, 0) >= max_per_category:
-            continue
-        category_counts[cat] = category_counts.get(cat, 0) + 1
-        result.append(place)
         if len(result) == cap:
             break
+        ptype = _place_type(place)
+        if type_counts.get(ptype, 0) >= max_per_type:
+            over_cap.append(place)
+            continue
+        type_counts[ptype] = type_counts.get(ptype, 0) + 1
+        result.append(place)
 
-    # If diversity cap left us short, fill from remainder
-    if len(result) < cap:
-        used_ids = {p["id"] for p in result}
-        for place in scored:
-            if place["id"] not in used_ids:
-                result.append(place)
-                if len(result) == cap:
-                    break
-
+    # Over the type cap only to reach MIN_POOL.
+    for place in over_cap:
+        if len(result) >= min(cap, MIN_POOL):
+            break
+        result.append(place)
     return result
 
 
@@ -417,13 +428,18 @@ INDOOR_CATEGORIES = {"museum", "cultural", "bar", "food", "market"}
 OUTDOOR_CATEGORIES = {"outdoor", "street art", "attraction", "viewpoint"}
 
 
-def _apply_filters(places: list[dict], profile: TripProfile) -> list[dict]:
+def _apply_filters(places: list[dict], profile: TripProfile, types: list[str] | None = None) -> list[dict]:
+    """types: the activity's place types from activity_types; None matches on its words only."""
     if profile.activity_type:
-        # The whole phrase first ("street art"); if nothing carries it, any of its
-        # words or their synonyms ("museums and food", "nightlife").
-        filtered = [p for p in places if _matches(p, _activity_phrase(profile.activity_type))]
-        if not filtered:
-            filtered = [p for p in places if _matches(p, _activity_terms(profile.activity_type))]
+        # Literal: the whole phrase first ("street art"); if nothing carries it, any
+        # of its words ("museums and food"). Plus every place of a fitting type.
+        phrase = _activity_phrase(profile.activity_type)
+        literal = [p for p in places if _matches(p, phrase)]
+        if not literal:
+            words = _activity_terms(profile.activity_type)
+            literal = [p for p in places if _matches(p, words)]
+        literal_ids = {id(p) for p in literal}
+        filtered = [p for p in places if id(p) in literal_ids or _fits_types(p, types)]
         if not filtered:
             logger.warning("activity_type %r matches no place; filter skipped", profile.activity_type)
         places = filtered if filtered else places
@@ -440,15 +456,16 @@ def _apply_filters(places: list[dict], profile: TripProfile) -> list[dict]:
     return places
 
 
-def get_candidate_pool(profile: TripProfile) -> list[dict]:
+def get_candidate_pool(profile: TripProfile, cap: int = POOL_CAP) -> list[dict]:
     places = _fetch_places(profile.destination)
-    places = _apply_filters(places, profile)
+    types = activity_types.types_for_activity(profile.activity_type)
+    places = _apply_filters(places, profile, types)
 
     if not places:
         logger.warning("Nominatim returned no places for %r — falling back to mock pool", profile.destination)
         from app.services.data.mock_pool import get_candidate_pool as mock_get
         return mock_get(profile)
 
-    places = _trim_pool(places, profile, POOL_CAP)
-    logger.info("Pool trimmed to %d places for curator", len(places))
+    places = _trim_pool(places, profile, cap, types)
+    logger.info("Pool trimmed to %d candidates", len(places))
     return places

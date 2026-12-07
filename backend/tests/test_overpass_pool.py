@@ -227,7 +227,8 @@ def test_card_text_drops_non_latin_details():
 
 def test_pool_leaves_out_unreadable_names_when_enough_remain(monkeypatch):
     def place(i, latin):
-        return {"id": f"p{i}", "name": f"Place {i}", "category": "museum", "tags": ["museum"], "osm_type": "museum",
+        return {"id": f"p{i}", "name": f"Place {i}", "category": "museum", "tags": ["museum"],
+                "osm_type": ("museum", "gallery", "park", "cafe")[i % 4],  # under the per-type cap
                 "notable": False, "fame": 0, "distance_km": 1.0, "latin_name": latin}
 
     profile = TripProfile(destination="Tokyo", dates="3 days")

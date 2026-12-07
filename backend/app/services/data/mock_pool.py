@@ -23,7 +23,7 @@ MOCK_POOL: list[dict] = [
 ]
 
 
-def get_candidate_pool(profile: TripProfile) -> list[dict]:
+def get_candidate_pool(profile: TripProfile, cap: int = 40) -> list[dict]:
     pool = list(MOCK_POOL)
     if profile.activity_type:
         keyword = profile.activity_type.lower()
