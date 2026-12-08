@@ -1,12 +1,7 @@
 # Supervised pilot data
 
-Organize exports by prompt batch and collection run. Each run has a `raw/` folder for the original app exports and a `sessions.csv` round log that maps participant record numbers to the app's session IDs. See [PILOT.md](../PILOT.md) for collection and analysis instructions.
+File exports directly under the collection run code, such as `A02/`. Each collection run has a `raw/` folder for original app exports and a `sessions.csv` round log that maps participant record numbers to the app’s session IDs. See [PILOT.md](../PILOT.md) for the fixed prompt, two-round protocol and round log format.
 
-| Folder | What belongs there |
-| --- | --- |
-| `initial-testing/` | Setup checks and dry runs. Exclude these from participant comparisons. |
-| `museums-original/` | Any scored sessions using the short Amsterdam museums prompt. |
-| `museums-4km/` | The museum-only participant batch with a 4 km limit and €100 daily budget. |
-| `culture-4km/` | The broader follow-up covering museums, galleries and arts centres. |
+Keep setup checks and dry runs under `initial-testing/`. The existing [A01 collection run](A01/README.md) contains one participant who completed the earlier four-round protocol. Keep those sessions for descriptive reporting and exclude them from the two-round comparisons.
 
-Create the other folders as data arrives. When downloading a fresh export, keep its original contents and use a distinct filename if there is already an export. An app export can contain sessions from several batches. Use each session ID once when joining exports to the round log. Compare algorithms within each prompt batch.
+Give each fresh export a distinct filename and preserve its original contents. An app export can contain sessions from several collection runs. Filter to the session IDs in the corresponding round log and use each session ID once when joining exports.
