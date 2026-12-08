@@ -1,0 +1,394 @@
+[pool] Amsterdam: 4613 places, fame p99 = 3
+[pool] Ghent, Belgium: 1611 places, fame p99 = 1
+[pool] Lisbon, Portugal: 5570 places, fame p99 = 2
+[pool] Amsterdam|museums|C2: {'city': 4613, 'hard_filters': 4613, 'distance': 4613, 'readable': 4612, 'type_cap': 464, 'pool': 40}
+[pool] Amsterdam|museums|C3: {'city': 4613, 'hard_filters': 167, 'distance': 167, 'readable': 167, 'type_cap': 60, 'pool': 40}
+[pool] Amsterdam|museums|C4: {'city': 4613, 'hard_filters': 167, 'distance': 167, 'readable': 167, 'type_cap': 60, 'pool': 40}
+[pool] Amsterdam|museums|C5: {'city': 4613, 'hard_filters': 167, 'distance': 133, 'readable': 133, 'type_cap': 60, 'pool': 40}
+[pool] Amsterdam|museums|C6: {'city': 4613, 'hard_filters': 167, 'distance': 133, 'readable': 133, 'type_cap': 60, 'pool': 40}
+[pool] Amsterdam|food|C2: {'city': 4613, 'hard_filters': 4613, 'distance': 4613, 'readable': 4612, 'type_cap': 464, 'pool': 40}
+[pool] Amsterdam|food|C3: {'city': 4613, 'hard_filters': 2665, 'distance': 2665, 'readable': 2664, 'type_cap': 63, 'pool': 40}
+[pool] Amsterdam|food|C4: {'city': 4613, 'hard_filters': 2665, 'distance': 2665, 'readable': 2664, 'type_cap': 63, 'pool': 40}
+[pool] Amsterdam|food|C5: {'city': 4613, 'hard_filters': 2665, 'distance': 1483, 'readable': 1482, 'type_cap': 61, 'pool': 40}
+[pool] Amsterdam|food|C6: {'city': 4613, 'hard_filters': 2665, 'distance': 1483, 'readable': 1482, 'type_cap': 61, 'pool': 40}
+[pool] Amsterdam|parks|C2: {'city': 4613, 'hard_filters': 4613, 'distance': 4613, 'readable': 4612, 'type_cap': 464, 'pool': 40}
+[pool] Amsterdam|parks|C3: {'city': 4613, 'hard_filters': 132, 'distance': 132, 'readable': 132, 'type_cap': 32, 'pool': 32}
+[pool] Amsterdam|parks|C4: {'city': 4613, 'hard_filters': 132, 'distance': 132, 'readable': 132, 'type_cap': 32, 'pool': 32}
+[pool] Amsterdam|parks|C5: {'city': 4613, 'hard_filters': 132, 'distance': 31, 'readable': 31, 'type_cap': 30, 'pool': 30}
+[pool] Amsterdam|parks|C6: {'city': 4613, 'hard_filters': 132, 'distance': 31, 'readable': 31, 'type_cap': 30, 'pool': 30}
+[pool] Lisbon, Portugal|museums|C2: {'city': 5570, 'hard_filters': 5570, 'distance': 5570, 'readable': 5563, 'type_cap': 484, 'pool': 40}
+[pool] Lisbon, Portugal|museums|C3: {'city': 5570, 'hard_filters': 158, 'distance': 158, 'readable': 158, 'type_cap': 60, 'pool': 40}
+[pool] Lisbon, Portugal|museums|C4: {'city': 5570, 'hard_filters': 158, 'distance': 158, 'readable': 158, 'type_cap': 60, 'pool': 40}
+[pool] Lisbon, Portugal|museums|C5: {'city': 5570, 'hard_filters': 158, 'distance': 66, 'readable': 66, 'type_cap': 50, 'pool': 40}
+[pool] Lisbon, Portugal|museums|C6: {'city': 5570, 'hard_filters': 158, 'distance': 66, 'readable': 66, 'type_cap': 50, 'pool': 40}
+[pool] Lisbon, Portugal|food|C2: {'city': 5570, 'hard_filters': 5570, 'distance': 5570, 'readable': 5563, 'type_cap': 484, 'pool': 40}
+[pool] Lisbon, Portugal|food|C3: {'city': 5570, 'hard_filters': 3827, 'distance': 3827, 'readable': 3820, 'type_cap': 64, 'pool': 40}
+[pool] Lisbon, Portugal|food|C4: {'city': 5570, 'hard_filters': 3827, 'distance': 3827, 'readable': 3820, 'type_cap': 64, 'pool': 40}
+[pool] Lisbon, Portugal|food|C5: {'city': 5570, 'hard_filters': 3827, 'distance': 1380, 'readable': 1377, 'type_cap': 63, 'pool': 40}
+[pool] Lisbon, Portugal|food|C6: {'city': 5570, 'hard_filters': 3827, 'distance': 1380, 'readable': 1377, 'type_cap': 63, 'pool': 40}
+[pool] Lisbon, Portugal|parks|C2: {'city': 5570, 'hard_filters': 5570, 'distance': 5570, 'readable': 5563, 'type_cap': 484, 'pool': 40}
+[pool] Lisbon, Portugal|parks|C3: {'city': 5570, 'hard_filters': 154, 'distance': 154, 'readable': 154, 'type_cap': 31, 'pool': 31}
+[pool] Lisbon, Portugal|parks|C4: {'city': 5570, 'hard_filters': 154, 'distance': 154, 'readable': 154, 'type_cap': 31, 'pool': 31}
+[pool] Lisbon, Portugal|parks|C5: {'city': 5570, 'hard_filters': 154, 'distance': 24, 'readable': 24, 'type_cap': 24, 'pool': 24}
+[pool] Lisbon, Portugal|parks|C6: {'city': 5570, 'hard_filters': 154, 'distance': 24, 'readable': 24, 'type_cap': 24, 'pool': 24}
+[pool] Ghent, Belgium|museums|C2: {'city': 1611, 'hard_filters': 1611, 'distance': 1611, 'readable': 1611, 'type_cap': 351, 'pool': 40}
+[pool] Ghent, Belgium|museums|C3: {'city': 1611, 'hard_filters': 43, 'distance': 43, 'readable': 43, 'type_cap': 43, 'pool': 40}
+[pool] Ghent, Belgium|museums|C4: {'city': 1611, 'hard_filters': 43, 'distance': 43, 'readable': 43, 'type_cap': 43, 'pool': 40}
+[pool] Ghent, Belgium|museums|C5: {'city': 1611, 'hard_filters': 43, 'distance': 37, 'readable': 37, 'type_cap': 37, 'pool': 37}
+[pool] Ghent, Belgium|museums|C6: {'city': 1611, 'hard_filters': 43, 'distance': 37, 'readable': 37, 'type_cap': 37, 'pool': 37}
+[pool] Ghent, Belgium|food|C2: {'city': 1611, 'hard_filters': 1611, 'distance': 1611, 'readable': 1611, 'type_cap': 351, 'pool': 40}
+[pool] Ghent, Belgium|food|C3: {'city': 1611, 'hard_filters': 838, 'distance': 838, 'readable': 838, 'type_cap': 61, 'pool': 40}
+[pool] Ghent, Belgium|food|C4: {'city': 1611, 'hard_filters': 838, 'distance': 838, 'readable': 838, 'type_cap': 61, 'pool': 40}
+[pool] Ghent, Belgium|food|C5: {'city': 1611, 'hard_filters': 838, 'distance': 606, 'readable': 606, 'type_cap': 61, 'pool': 40}
+[pool] Ghent, Belgium|food|C6: {'city': 1611, 'hard_filters': 838, 'distance': 606, 'readable': 606, 'type_cap': 61, 'pool': 40}
+[pool] Ghent, Belgium|parks|C2: {'city': 1611, 'hard_filters': 1611, 'distance': 1611, 'readable': 1611, 'type_cap': 351, 'pool': 40}
+[pool] Ghent, Belgium|parks|C3: {'city': 1611, 'hard_filters': 150, 'distance': 150, 'readable': 150, 'type_cap': 30, 'pool': 30}
+[pool] Ghent, Belgium|parks|C4: {'city': 1611, 'hard_filters': 150, 'distance': 150, 'readable': 150, 'type_cap': 30, 'pool': 30}
+[pool] Ghent, Belgium|parks|C5: {'city': 1611, 'hard_filters': 150, 'distance': 55, 'readable': 55, 'type_cap': 30, 'pool': 30}
+[pool] Ghent, Belgium|parks|C6: {'city': 1611, 'hard_filters': 150, 'distance': 55, 'readable': 55, 'type_cap': 30, 'pool': 30}
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 10
+[llm] Amsterdam|museums|C2 r0: ok 0.74s, 3 calls
+[llm] Amsterdam|museums|C3 r0: ok 19.34s, 3 calls
+[llm] Amsterdam|museums|C4 r0: ok 28.92s, 3 calls
+[llm] Amsterdam|museums|C5 r0: ok 29.23s, 3 calls
+[llm] Amsterdam|museums|C6 r0: ok 28.55s, 3 calls
+[llm] Amsterdam|food|C2 r0: ok 28.03s, 3 calls
+[llm] Amsterdam|food|C3 r0: ok 26.85s, 3 calls
+[llm] Amsterdam|food|C4 r0: ok 27.89s, 3 calls
+[llm] Amsterdam|food|C5 r0: ok 28.7s, 3 calls
+[llm] Amsterdam|food|C6 r0: ok 27.3s, 3 calls
+[llm] Amsterdam|parks|C2 r0: ok 27.88s, 3 calls
+[llm] Amsterdam|parks|C3 r0: ok 25.91s, 3 calls
+[llm] Amsterdam|parks|C4 r0: ok 24.37s, 3 calls
+[llm] Amsterdam|parks|C5 r0: ok 23.89s, 3 calls
+[llm] Amsterdam|parks|C6 r0: ok 23.89s, 3 calls
+[llm] Lisbon, Portugal|museums|C2 r0: ok 33.21s, 3 calls
+[llm] Lisbon, Portugal|museums|C3 r0: ok 34.83s, 3 calls
+[llm] Lisbon, Portugal|museums|C4 r0: ok 34.33s, 3 calls
+[llm] Lisbon, Portugal|museums|C5 r0: ok 32.96s, 3 calls
+[llm] Lisbon, Portugal|museums|C6 r0: ok 34.0s, 3 calls
+[llm] Lisbon, Portugal|food|C2 r0: ok 33.0s, 3 calls
+[llm] Lisbon, Portugal|food|C3 r0: ok 29.94s, 3 calls
+[llm] Lisbon, Portugal|food|C4 r0: ok 30.22s, 3 calls
+[llm] Lisbon, Portugal|food|C5 r0: ok 28.81s, 3 calls
+[llm] Lisbon, Portugal|food|C6 r0: ok 29.28s, 3 calls
+[llm] Lisbon, Portugal|parks|C2 r0: ok 33.01s, 3 calls
+[llm] Lisbon, Portugal|parks|C3 r0: ok 27.81s, 3 calls
+[llm] Lisbon, Portugal|parks|C4 r0: ok 26.79s, 3 calls
+[llm] Lisbon, Portugal|parks|C5 r0: ok 22.94s, 3 calls
+[llm] Lisbon, Portugal|parks|C6 r0: ok 22.69s, 3 calls
+[llm] Ghent, Belgium|museums|C2 r0: ok 28.98s, 3 calls
+[llm] Ghent, Belgium|museums|C3 r0: ok 28.48s, 3 calls
+[llm] Ghent, Belgium|museums|C4 r0: ok 311.92s, 3 calls
+[llm] Ghent, Belgium|museums|C5 r0: ok 1445.19s, 3 calls
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 10
+  [429] tokens per day (TPD) limit 200000, used 199785; waiting 361s
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 10
+[embedding_distance] Amsterdam|museums|C2 r0: ok 1.7s, 0 calls
+[embedding_distance] Amsterdam|museums|C3 r0: ok 1.49s, 0 calls
+  ! embedding_distance Amsterdam|museums|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|museums|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|museums|C4 r0: ok 1.49s, 0 calls
+[embedding_distance] Amsterdam|museums|C5 r0: ok 1.47s, 0 calls
+  ! embedding_distance Amsterdam|museums|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|museums|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|museums|C6 r0: ok 1.49s, 0 calls
+[embedding_distance] Amsterdam|food|C2 r0: ok 1.45s, 0 calls
+  ! embedding_distance Amsterdam|food|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|food|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|food|C3 r0: ok 1.49s, 0 calls
+[embedding_distance] Amsterdam|food|C4 r0: ok 1.51s, 0 calls
+  ! embedding_distance Amsterdam|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|food|C5 r0: ok 1.55s, 0 calls
+[embedding_distance] Amsterdam|food|C6 r0: ok 1.51s, 0 calls
+  ! embedding_distance Amsterdam|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|parks|C2 r0: ok 1.56s, 0 calls
+[embedding_distance] Amsterdam|parks|C3 r0: ok 1.42s, 0 calls
+  ! embedding_distance Amsterdam|parks|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Amsterdam|parks|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Amsterdam|parks|C4 r0: ok 1.45s, 0 calls
+[embedding_distance] Amsterdam|parks|C5 r0: ok 1.57s, 0 calls
+[embedding_distance] Amsterdam|parks|C6 r0: ok 1.43s, 0 calls
+  ! embedding_distance Lisbon, Portugal|museums|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|museums|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Lisbon, Portugal|museums|C2 r0: ok 1.5s, 0 calls
+[embedding_distance] Lisbon, Portugal|museums|C3 r0: ok 1.55s, 0 calls
+  ! embedding_distance Lisbon, Portugal|museums|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|museums|C4: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Lisbon, Portugal|museums|C4 r0: ok 1.5s, 0 calls
+[embedding_distance] Lisbon, Portugal|museums|C5 r0: ok 1.56s, 0 calls
+  ! embedding_distance Lisbon, Portugal|museums|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|museums|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+[embedding_distance] Lisbon, Portugal|museums|C6 r0: ok 1.53s, 0 calls
+[embedding_distance] Lisbon, Portugal|food|C2 r0: ok 1.52s, 0 calls
+  ! embedding_distance Lisbon, Portugal|food|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+[embedding_distance] Lisbon, Portugal|food|C3 r0: ok 1.5s, 0 calls
+[embedding_distance] Lisbon, Portugal|food|C4 r0: ok 1.52s, 0 calls
+  ! embedding_distance Lisbon, Portugal|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+  ! embedding_distance Lisbon, Portugal|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 60s)
+  ! embedding_distance Lisbon, Portugal|food|C5: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 80s)
+[embedding_distance] Lisbon, Portugal|food|C5 r0: FAILED 0.74s, 0 calls
+  ! embedding_distance Lisbon, Portugal|food|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|food|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+  ! embedding_distance Lisbon, Portugal|food|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 60s)
+  ! embedding_distance Lisbon, Portugal|food|C6: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 80s)
+[embedding_distance] Lisbon, Portugal|food|C6 r0: FAILED 0.8s, 0 calls
+  ! embedding_distance Lisbon, Portugal|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+  ! embedding_distance Lisbon, Portugal|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 60s)
+  ! embedding_distance Lisbon, Portugal|parks|C2: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 80s)
+[embedding_distance] Lisbon, Portugal|parks|C2 r0: FAILED 0.74s, 0 calls
+  ! embedding_distance Lisbon, Portugal|parks|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 20s)
+  ! embedding_distance Lisbon, Portugal|parks|C3: HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 (retry in 40s)
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 10
+Daily quota reached for embedding_distance; skipping it until a later run. (embedding requests per day (gemini-embedding-001))
+[llm] Ghent, Belgium|museums|C6 r0: ok 0.82s, 3 calls
+[llm] Ghent, Belgium|food|C2 r0: ok 0.73s, 3 calls
+[llm] Ghent, Belgium|food|C3 r0: ok 22.78s, 3 calls
+[llm] Ghent, Belgium|food|C4 r0: ok 27.85s, 3 calls
+[llm] Ghent, Belgium|food|C5 r0: ok 26.83s, 3 calls
+[llm] Ghent, Belgium|food|C6 r0: ok 27.95s, 3 calls
+[llm] Ghent, Belgium|parks|C2 r0: ok 28.8s, 3 calls
+[llm] Ghent, Belgium|parks|C3 r0: ok 23.57s, 3 calls
+[llm] Ghent, Belgium|parks|C4 r0: ok 23.13s, 3 calls
+[llm] Ghent, Belgium|parks|C5 r0: ok 23.44s, 3 calls
+[llm] Ghent, Belgium|parks|C6 r0: ok 24.09s, 3 calls
+[verbalised_sampling] Amsterdam|museums|C2 r0: ok 24.56s, 1 calls
+[verbalised_sampling] Amsterdam|museums|C3 r0: ok 25.14s, 1 calls
+[verbalised_sampling] Amsterdam|museums|C4 r0: ok 20.63s, 1 calls
+[verbalised_sampling] Amsterdam|museums|C5 r0: ok 22.39s, 1 calls
+[verbalised_sampling] Amsterdam|museums|C6 r0: ok 29.34s, 1 calls
+[verbalised_sampling] Amsterdam|food|C2 r0: ok 32.63s, 1 calls
+[verbalised_sampling] Amsterdam|food|C3 r0: ok 30.54s, 1 calls
+[verbalised_sampling] Amsterdam|food|C4 r0: ok 31.39s, 1 calls
+[verbalised_sampling] Amsterdam|food|C5 r0: ok 31.59s, 1 calls
+[verbalised_sampling] Amsterdam|food|C6 r0: ok 31.3s, 1 calls
+[verbalised_sampling] Amsterdam|parks|C2 r0: ok 26.43s, 1 calls
+[verbalised_sampling] Amsterdam|parks|C3 r0: ok 29.15s, 1 calls
+[verbalised_sampling] Amsterdam|parks|C4 r0: ok 25.2s, 1 calls
+[verbalised_sampling] Amsterdam|parks|C5 r0: ok 23.1s, 1 calls
+[verbalised_sampling] Amsterdam|parks|C6 r0: ok 23.96s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|museums|C2 r0: ok 24.6s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|museums|C3 r0: ok 30.38s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|museums|C4 r0: ok 32.35s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|museums|C5 r0: ok 31.41s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|museums|C6 r0: ok 31.52s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|food|C2 r0: ok 30.36s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|food|C3 r0: ok 31.42s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|food|C4 r0: ok 31.34s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|food|C5 r0: ok 27.78s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|food|C6 r0: ok 30.42s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|parks|C2 r0: ok 31.42s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|parks|C3 r0: ok 28.17s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|parks|C4 r0: ok 25.14s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|parks|C5 r0: ok 17.93s, 1 calls
+[verbalised_sampling] Lisbon, Portugal|parks|C6 r0: ok 19.76s, 1 calls
+[verbalised_sampling] Ghent, Belgium|museums|C2 r0: ok 27.4s, 1 calls
+[verbalised_sampling] Ghent, Belgium|museums|C3 r0: ok 31.51s, 1 calls
+[verbalised_sampling] Ghent, Belgium|museums|C4 r0: ok 31.46s, 1 calls
+[verbalised_sampling] Ghent, Belgium|museums|C5 r0: ok 31.43s, 1 calls
+[verbalised_sampling] Ghent, Belgium|museums|C6 r0: ok 28.34s, 1 calls
+[verbalised_sampling] Ghent, Belgium|food|C2 r0: ok 29.33s, 1 calls
+[verbalised_sampling] Ghent, Belgium|food|C3 r0: ok 31.33s, 1 calls
+[verbalised_sampling] Ghent, Belgium|food|C4 r0: ok 31.58s, 1 calls
+[verbalised_sampling] Ghent, Belgium|food|C5 r0: ok 26.41s, 1 calls
+[verbalised_sampling] Ghent, Belgium|food|C6 r0: ok 31.45s, 1 calls
+[verbalised_sampling] Ghent, Belgium|parks|C2 r0: ok 31.43s, 1 calls
+[verbalised_sampling] Ghent, Belgium|parks|C3 r0: ok 27.22s, 1 calls
+[verbalised_sampling] Ghent, Belgium|parks|C4 r0: ok 24.11s, 1 calls
+[verbalised_sampling] Ghent, Belgium|parks|C5 r0: ok 23.09s, 1 calls
+[verbalised_sampling] Ghent, Belgium|parks|C6 r0: ok 24.1s, 1 calls
+[repeated_sampling] Amsterdam|museums|C2 r0: ok 130.92s, 10 calls
+Daily quota reached for repeated_sampling; skipping it until a later run. (Error code: 429 - Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01k3k7szfbec18bkv7xd92jzrc` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197927, Requested 2308. Please try again in 1m41.52s. Need more tokens? Upgrade to Dev Tier today at https://console)
+Embedding cache: {'hits': 0, 'misses': 41, 'model': 'gemini-embedding-001'}
+LLM: groq / qwen/qwen3.8-27b; repeated_sampling runs = 10
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 690s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+WARNING app.services.llm_client: repeated_sampling: invalid output on attempt 1: picks must not repeat a key
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 990s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 810s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 870s
+  [quota] repeated_sampling Amsterdam|food|C2: daily quota, waiting 930s
