@@ -1,0 +1,5 @@
+site,participant_code,order,round,algorithm,session_id,status,notes
+A01,A01-P001,legacy,1,llm,21afde71-13a2-4880-9b4d-facb09963895,complete,
+A01,A01-P001,legacy,2,verbalised_sampling,bb473258-be02-4109-bce8-8c13dc09e4c1,complete,
+A01,A01-P001,legacy,3,repeated_sampling,09909ef0-a0c6-40d7-934e-5ca695b0a8f1,complete,Earlier attempts encountered Groq rate limits.
+A01,A01-P001,legacy,4,embedding_distance,91b73e29-178e-4365-bb66-f1a7d963beef,complete,Participant reported fatigue and noticed places appearing in multiple decks.
