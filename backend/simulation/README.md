@@ -20,15 +20,17 @@ SQLite database.
 
 ## Run
 
+Commands are for macOS/Linux; on Windows use `.venv\Scripts\python`.
+
 ```bash
 cd backend
-.venv/Scripts/python -m simulation.collect --pools-only          # pools only, no keys
-.venv/Scripts/python -m simulation.collect --rs-runs 10          # all strategies; stops a strategy at a daily quota
-.venv/Scripts/python -m simulation.collect --strategies repeated_sampling --rs-runs 10 --wait-on-quota
+.venv/bin/python -m simulation.collect --pools-only          # pools only, no keys
+.venv/bin/python -m simulation.collect --rs-runs 10          # all strategies; stops a strategy at a daily quota
+.venv/bin/python -m simulation.collect --strategies repeated_sampling --rs-runs 10 --wait-on-quota
                                                                  # waits for Groq's rolling 24 h token window instead
-.venv/Scripts/python -m simulation.analyse                       # offline: summary.json, tables, figures
-SIM_EXCLUDE=repeated_sampling .venv/Scripts/python -m simulation.analyse   # leave an algorithm out (report: future research)
-.venv/Scripts/python -m simulation.report                        # Word report from summary.json
+.venv/bin/python -m simulation.analyse                       # offline: summary.json, tables, figures
+SIM_EXCLUDE=repeated_sampling .venv/bin/python -m simulation.analyse   # leave an algorithm out (report: future research)
+.venv/bin/python -m simulation.report                        # Word report from summary.json
 ```
 
 `collect` is resumable: finished (profile, strategy) entries are skipped, failed ones are retried
@@ -49,6 +51,12 @@ verbalised_sampling ~3k, repeated_sampling ~23k with 10 runs).
 - `Constraints_and_Novelty_Simulation_Report.docx` - the research report (`simulation.report`)
 
 ## Caveats
+
+**Note (9 Dec 2026).** The report (dated 4 Dec) assumes the earlier design: a between-subjects
+study with 20 testers, 5 per algorithm, writing their own requests. The final study is within-subjects
+(5 testers, all four algorithms each) on one fixed scenario (`PILOT.md`), so the constraint-count
+confounder and the power analysis for 5 sessions per algorithm no longer apply to it. The report also
+covers three algorithms only; repeated sampling was left to future research.
 
 Simulated testers only translate deck properties into ratings under stated assumptions; they are not
 evidence about real people. The algorithmic results (pool funnel, deck novelty, score validity) are
