@@ -1,20 +1,9 @@
 # Phase 3 Handover — Implementing a Novelty Algorithm
 
-> **Status (December 2026).** Strategies 1 and 2 are implemented and registered
-> (`verbalised_sampling`, `repeated_sampling`), with shared banding in `banding.py`.
-> Strategy 3 (embedding distance) is next: registered as a live strategy, `curate()`
-> wrapper added, needs the embedding model integration completing.
-> Strategies 4 (Pareto frontier) and 5 (adaptive bandit) are not planned — the bandit
-> is unsuitable for a one-session between-subjects study.
-> The research question is algorithm comparison — which of the 4 strategies (`llm` control,
-> `verbalised_sampling`, `repeated_sampling`, `embedding_distance`) produces the highest
-> user-perceived novelty and serendipity.
->
-> The measurement-phase deck is in place: `POST /cards` defaults to
-> `novelty_level: "mixed"` (even low/medium/high split, shuffled), the UI no longer lets
-> the user pick or see a level, and every shown card gets an appeal / surprise /
-> already-knew rating. The provider switch below is now `LLM_PROVIDER` in `.env`
-> (`groq | ollama | opencode-go`); no code change is needed.
+> **Historical (Phase 3 handover, Nov–Dec 2026).** All four strategies (`llm` control,
+> `verbalised_sampling`, `repeated_sampling`, `embedding_distance`) are implemented; Pareto frontier
+> and adaptive bandit were dropped. The status notes, study design (between-subjects) and checklist
+> below are out of date. For the current design see `CLAUDE.md`, `README.md` and `PILOT.md`.
 
 This document is for the developer taking over Phase 3. It explains exactly where to plug in a real novelty strategy to replace the current LLM placeholder, what the interface contract is, and what the research design expects.
 

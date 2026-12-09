@@ -32,7 +32,7 @@ Every algorithm sees the same 40 places and answers one question: *how novel is 
 |---|---|---|
 | `llm` (control) | The AI is simply asked to pick "low", "medium" and "high" novelty places. It doesn't score places, so this is the baseline to beat. | 1 AI call per level |
 | `verbalised_sampling` | The AI is asked, for every place: *how likely is a typical guidebook to recommend this?* Novelty = 1 − that likelihood. | 1 AI call per deck |
-| `repeated_sampling` | The AI is asked to pick its favourite places for the traveller 20 times. Places it picks often are typical; places it rarely picks are novel. Novelty = 1 − how often it was picked. | 20 AI calls per deck (slow) |
+| `repeated_sampling` | The AI is asked to pick its favourite places for the traveller N times (`REPEATED_SAMPLING_RUNS`: 20 by default, 10 in the study). Places it picks often are typical; places it rarely picks are novel. Novelty = 1 − how often it was picked. | N AI calls per deck (slow) |
 | `embedding_distance` | No AI chat. Each place and the traveller's interests are turned into vectors (embeddings) that capture meaning. Places far from the stated interests are more novel. | Embedding requests only, no AI chat call |
 
 Places are shown in a shuffled order and under short codes, so the AI can't favour places just because they come first or have a known ID.

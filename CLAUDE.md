@@ -8,7 +8,7 @@ AI-powered travel discovery app focused on helping users find hidden gems and of
 
 Algorithms compared: `llm` (control), `verbalised_sampling`, `repeated_sampling`, `embedding_distance`.
 
-**Study design:** Between-subjects. 20 testers, 5 per algorithm. Before each group of 5 the admin picks the algorithm in the admin panel (Overview → "Algorithm for new decks"). That switch is in memory: a backend restart goes back to `NOVELTY_STRATEGY` in `.env`, so check the panel after any restart. Testers see identical UI — the algorithm is never revealed. The Overview tab's by-algorithm table shows the sessions run per algorithm.
+**Study design:** Within-subjects. 5 testers each run all 4 algorithms, one per round, in a rotated order (balanced Latin square) on a fixed Amsterdam scenario; protocol in `PILOT.md`. Before each round the admin picks the algorithm in the admin panel (Overview → "Algorithm for new decks"). That switch is in memory: a backend restart goes back to `NOVELTY_STRATEGY` in `.env`, so check the panel after any restart. Testers see identical UI — the algorithm is never revealed. The Overview tab's by-algorithm table shows the sessions run per algorithm.
 
 ## Architecture
 
@@ -129,7 +129,7 @@ System (not user-controlled): novelty level and algorithm — these are the expe
   - [x] `embedding_distance` as a live strategy (Gemini or OpenAI-compatible embedding model)
   - [x] A5 by-strategy breakdown and runtime algorithm switch in admin panel
   - [x] End-of-session survey (overall serendipity, overall novelty)
-  - [ ] Pilot
+  - [ ] Pilot (see `PILOT.md`; tester 1 in `pilot-data/A01/`)
 
 Not planned: Pareto frontier.
 
