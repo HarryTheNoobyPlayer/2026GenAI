@@ -1,0 +1,5 @@
+site,participant_code,order,round,algorithm,session_id,status,notes
+A02,A02-P001,2,1,verbalised_sampling,9d344b1d-384f-43c8-86ae-e7c449cbe56d,complete,
+A02,A02-P001,2,2,embedding_distance,ddc6aee0-0b8d-4330-aaa2-6acdb76a6c0c,complete,
+A02,A02-P001,2,3,llm,36280f79-a0f1-4321-8dc1-27401e1f3cd2,complete,
+A02,A02-P001,2,4,repeated_sampling,9f40cb24-e535-47f6-8235-663a41acb4d3,complete,
