@@ -1,0 +1,5 @@
+site,participant_code,order,round,algorithm,session_id,status,notes
+B01,B01-P001,3,1,embedding_distance,960ab9a5-fcf2-4b71-a63d-ea95c5af8053,complete,Participant looked up every place. Activity saved as 'small museums'.
+B01,B01-P001,3,2,repeated_sampling,fafa2bb2-8574-4926-90ee-c3295472ec1a,complete,Participant looked up every place. Activity saved as 'museums' (other rounds: 'small museums'); extra wishes wording also differed slightly. Same candidate pool as round 1.
+B01,B01-P001,3,3,verbalised_sampling,dcc97e7e-3091-4638-8190-f50a293de7c1,complete,Participant looked up every place. Activity saved as 'small museums'; extra wishes wording differed slightly from rounds 1 and 2.
+B01,B01-P001,3,4,llm,9bc5305f-f2e0-4d3a-b366-93cb25d51e35,complete,Participant looked up every place. Activity saved as 'small museums'; extra wishes same as round 3. Participant reported fatigue by the end and noticed many places repeating across decks.
