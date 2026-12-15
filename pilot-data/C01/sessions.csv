@@ -1,0 +1,9 @@
+site,participant_code,order,round,algorithm,session_id,status,notes
+C01,C01-P001,4,1,repeated_sampling,bfd44d82-e685-4555-843a-da088ae7e27c,complete,
+C01,C01-P001,4,2,llm,8baf7364-c7b6-46c5-b45d-a845badc5c0a,complete,
+C01,C01-P001,4,3,embedding_distance,5c225e82-f22f-4530-a22a-530c078d2e4c,complete,
+C01,C01-P001,4,4,verbalised_sampling,d0f2f546-14e1-4359-8356-086c5e3a958f,complete,
+C01,C01-P002,1,1,llm,9fa06db5-d780-46d2-b3fe-0bde6773cb84,complete,
+C01,C01-P002,1,2,verbalised_sampling,1eec5d26-cea4-49d8-916e-cc7f67b9290e,complete,
+C01,C01-P002,1,3,repeated_sampling,b50627ef-07b1-431e-970a-4f825750591d,complete,
+C01,C01-P002,1,4,embedding_distance,28777e4e-c0c8-40b2-b57b-4d412bf126bd,complete,
