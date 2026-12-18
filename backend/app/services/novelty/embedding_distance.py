@@ -1,5 +1,5 @@
 """
-Embedding distance: novelty strategy 3 (HANDOVER strategy 3).
+Embedding distance: the "embedding_distance" novelty strategy.
 
 Every candidate place is embedded and compared with a reference vector:
 

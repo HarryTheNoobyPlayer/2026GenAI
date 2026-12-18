@@ -8,7 +8,7 @@ AI-powered travel discovery app focused on helping users find hidden gems and of
 
 Algorithms compared: `llm` (control), `verbalised_sampling`, `repeated_sampling`, `embedding_distance`.
 
-**Study design:** Within-subjects. 5 testers each run all 4 algorithms, one per round, in a rotated order (balanced Latin square) on a fixed Amsterdam scenario; protocol in `PILOT.md`. Before each round the admin picks the algorithm in the admin panel (Overview → "Algorithm for new decks"). That switch is in memory: a backend restart goes back to `NOVELTY_STRATEGY` in `.env`, so check the panel after any restart. Testers see identical UI — the algorithm is never revealed. The Overview tab's by-algorithm table shows the sessions run per algorithm.
+**Study design:** Within-subjects. 5 testers each run all 4 algorithms, one per round, in a rotated order (balanced Latin square) on a fixed Amsterdam scenario; protocol in `PILOT.md`. Data collection is complete: 5 testers × 4 rounds = 20 sessions in `pilot-data/` (tester 1, `A01`, ran on an earlier revision with a 40-place pool; the rest had 32). Before each round the admin picks the algorithm in the admin panel (Overview → "Algorithm for new decks"). That switch is in memory: a backend restart goes back to `NOVELTY_STRATEGY` in `.env`, so check the panel after any restart. Testers see identical UI — the algorithm is never revealed. The Overview tab's by-algorithm table shows the sessions run per algorithm.
 
 ## Architecture
 
@@ -42,6 +42,10 @@ backend/           FastAPI + Uvicorn, Python 3.14
         banding.py              Scores → bands; balanced mixed deck
   eval/                  Model evaluation script (eval/README.md)
   tests/                 pytest, offline (fake LLM)
+pilot-data/              Pilot exports + round logs per collection run (A01, A02, B01, C01)
+archive/simulation/      Constraint-ladder simulation, archived: incomplete; its owner (Niek) left the team (archive/README.md)
+PILOT.md                 Study protocol
+NOVELTY_ALGORITHMS.md    Technical write-up of the four algorithms
 ```
 
 ### Pipeline
@@ -112,7 +116,7 @@ System (not user-controlled): novelty level and algorithm — these are the expe
 | A1. Keep rate | Right swipes ÷ total swipes, per strategy and novelty level |
 | A4. Serendipity rate | Cards rated ≥ 4 on both appeal and surprise ÷ rated cards |
 | A5. Strategy comparison | Keep rate, mean surprise, serendipity rate — by algorithm |
-| B1. Constraint compliance | 0 failed hard-constraint checks |
+| B1. Constraint compliance | 0 failed hard-constraint checks. Enforced by `pool_filter` and the Google check; not computed or logged per card, so the admin panel doesn't show it |
 | B2. Novelty check | Spearman correlation: logged `novelty_score` vs user surprise rating |
 
 ## Development Phases
@@ -123,15 +127,18 @@ System (not user-controlled): novelty level and algorithm — these are the expe
 - [x] Frontend — Landing page, swipe animations, page transitions, bouncing orb background
 - [x] Phase 3 — Novelty algorithm (verbalised + repeated sampling), eval suite, provider switch
   - [ ] Run the eval on the study model; review the draft labels in `eval/interpreter_cases.json`
-- [ ] **Phase 4 — Study instrumentation** ← next
+- [x] **Phase 4 — Study instrumentation**
   - [x] Balanced system-assigned deck, novelty hidden in the UI
   - [x] Rating step (appeal, surprise, already knew)
   - [x] `embedding_distance` as a live strategy (Gemini or OpenAI-compatible embedding model)
   - [x] A5 by-strategy breakdown and runtime algorithm switch in admin panel
   - [x] End-of-session survey (overall serendipity, overall novelty)
-  - [ ] Pilot (see `PILOT.md`; tester 1 in `pilot-data/A01/`)
+  - [x] Pilot: 5 testers, all 4 rounds (see `PILOT.md`, `pilot-data/README.md`)
+- [ ] **Phase 5 — Analysis and report** ← next (deadline 23 Dec 2026)
+  - [ ] Per-algorithm KPIs from `pilot-data/` (A1, A4, A5, B2, survey)
+  - [ ] README: milestones and task allocation (required by the brief)
 
-Not planned: Pareto frontier.
+Not planned: Pareto frontier, adaptive bandit. The constraint-ladder simulation is archived (`archive/`).
 
 ## Running Locally
 

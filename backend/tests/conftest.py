@@ -13,7 +13,13 @@ temperature, max_tokens, ...). Return the reply text as a string.
 """
 from types import SimpleNamespace
 
+import dotenv
 import pytest
+
+# Tests must not read the real root .env: app.main and eval.run_eval call load_dotenv()
+# on import, which would leak API keys and study settings (e.g. REPEATED_SAMPLING_RUNS)
+# into os.environ mid-session. Replace it before any test module imports them.
+dotenv.load_dotenv = lambda *args, **kwargs: False
 
 from app.models.schemas import TripProfile
 from app.services import llm_client

@@ -1,5 +1,5 @@
 """
-Verbalised sampling: the "verbalised_sampling" novelty strategy (HANDOVER strategy 1).
+Verbalised sampling: the "verbalised_sampling" novelty strategy.
 
 One LLM call states, for every candidate in the pool, the probability that a
 standard travel recommender or guidebook would put it in a top-10 list for this

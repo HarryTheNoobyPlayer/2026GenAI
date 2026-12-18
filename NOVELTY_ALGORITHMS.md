@@ -130,7 +130,7 @@ typicality = P(a standard travel recommender or guidebook includes this place
 novelty    = 1 − typicality
 ```
 
-The typicality definition is the same quantity repeated sampling estimates by counting picks. The two strategies can therefore be compared for calibration (hypothesis H2); change both together if the definition changes.
+The typicality definition is the same quantity repeated sampling estimates by counting picks. The two strategies can therefore be compared for calibration; change both together if the definition changes.
 
 **What the model sees.** One JSON message for the whole pool:
 
@@ -218,7 +218,7 @@ All vectors are normalised to unit length before the dot product, and an all-zer
 | `gemini` (default, used in the study) | Google AI Studio `batchEmbedContents`, 60 s timeout | `GEMINI_EMBEDDING_MODEL`, default `gemini-embedding-001` | `EMBEDDING_API_KEY` |
 | `openai` | Any OpenAI-compatible endpoint, e.g. Ollama | `EMBEDDING_MODEL`, default `nomic-embed-text` | `EMBEDDING_API_KEY` (any value for Ollama) |
 
-**Calls.** 0 LLM calls and 1 embedding request per deck, with 41 texts for a 40-place pool (40 places + 1 preference text). The live app does not cache embeddings; only the simulation does. Gemini's free tier allows 1,000 embedded texts a day, which is about 24 decks.
+**Calls.** 0 LLM calls and 1 embedding request per deck, with 41 texts for a 40-place pool (40 places + 1 preference text). The live app does not cache embeddings; only the archived simulation did. Gemini's free tier allows 1,000 embedded texts a day, which is about 24 decks.
 
 **Failure modes.** `curate()` falls back to the centroid reference if scoring fails, but **`curate_mixed()`, which deals every study deck, calls `novelty_scores()` directly and has no fallback.** A Gemini error therefore fails the deck. A wrong number of returned vectors also raises an error.
 
@@ -233,17 +233,17 @@ All vectors are normalised to unit length before the dot product, and an all-zer
 | Told the target level | Yes | No | No | No |
 | Measured per-place score | No | Yes, continuous | Yes, steps of 1/N | Yes, continuous |
 | Valid for B2 | No | Yes | Yes | Yes |
-| Seconds per deck (simulation, Groq free tier, incl. waits) | 64 | 28 | not measured | 1 |
-| Tokens per deck (simulation README) | ≈5,500 | ≈3,000 | ≈23,000 | embedding quota only |
+| Seconds per deck (archived simulation, Groq free tier, incl. waits) | 64 | 28 | not measured | 1 |
+| Tokens per deck (archived simulation README) | ≈5,500 | ≈3,000 | ≈23,000 | embedding quota only |
 | Main risk | Popularity bias | Poor calibration | Slow, costly, many ties | Measures relevance, not obscurity |
 
 ## 8. Known limitations and evidence
 
-The constraint simulation (`backend/simulation/`, report dated 4 Dec 2026) ran the control, verbalised sampling and embedding distance on 45 real pools with the study model. It measured each place's objective novelty from OSM data (Wikipedia link and number of translated names). Repeated sampling was not simulated because of the token quota.
+The evidence below comes from the constraint simulation, now archived in `archive/simulation/` (report dated 4 Dec 2026). It is incomplete and is not used in the report (see [archive/README.md](archive/README.md)), so treat these figures as background. It ran the control, verbalised sampling and embedding distance on 45 real pools with the study model, and measured each place's objective novelty from OSM data (Wikipedia link and number of translated names). Repeated sampling was not simulated because of the token quota.
 
 **Control.**
 
-- It favours well-known places even when asked for unusual ones. Its decks were less novel than the pool they came from at every constraint level (deck minus pool: −0.15 at 2 constraints, −0.12 at 6). This supports H1.
+- It favours well-known places even when asked for unusual ones. Its decks were less novel than the pool they came from at every constraint level (deck minus pool: −0.15 at 2 constraints, −0.12 at 6).
 - It sees only names and categories, so its picks for "unusual" rest on the model's prior knowledge of a name.
 - Its nominal scores carry no per-place information and must be left out of B2.
 
@@ -254,23 +254,23 @@ The constraint simulation (`backend/simulation/`, report dated 4 Dec 2026) ran t
 
 **Repeated sampling.**
 
-- It has no simulation evidence, so H2 (verbalised and repeated sampling rank places alike) is untested before the user study. `eval/run_eval.py --suite calibration` compares the two scores directly.
+- It has no simulation evidence, so whether verbalised and repeated sampling rank places alike is untested. `eval/run_eval.py --suite calibration` compares the two scores directly.
 - With 10 runs, ties among never-picked places make the high band partly random (see section 5).
 
 **Embedding distance.**
 
-- It measures distance from the stated interests, not how well known a place is. In the simulation its high band was *less* novel than its low band (separation −0.08 to −0.17), and its score correlated negatively with objective novelty (ρ = −0.22 once an activity was stated). This is consistent with H3.
+- It measures distance from the stated interests, not how well known a place is. In the simulation its high band was *less* novel than its low band (separation −0.08 to −0.17), and its score correlated negatively with objective novelty (ρ = −0.22 once an activity was stated).
 - Once interests are stated, its scores lie close together (SD 0.02, against 0.22 for verbalised sampling), so its bands rest on very small differences.
 - Its reference changes with the profile: the pool centroid when no interest is stated, the preference text otherwise. All study decks use the preference text because the fixed scenario states an activity.
 
 **All score-based strategies.**
 
-- Rank banding always fills three equal bands, even when the pool has little spread in novelty. "High" means "most novel third of this pool", not novel in absolute terms. With a 40-place pool of museums matching the request, the high band may never reach places that feel strange, which could flatten the right side of the inverted U in H4.
-- Every deck draws from the same pool, so a tester's four decks can repeat places. The first pilot participant saw 24 distinct places across 36 cards.
+- Rank banding always fills three equal bands, even when the pool has little spread in novelty. "High" means "most novel third of this pool", not novel in absolute terms. With a 40-place pool of museums matching the request, the high band may never reach places that feel strange, which limits how surprising high-band cards can be.
+- Every deck draws from the same pool, so a tester's four decks can repeat places. Each of the five pilot testers saw only 24 or 25 distinct places across their 36 cards.
 
 ## References
 
 - Hou, Y. et al. (2023). *Large Language Models are Zero-Shot Rankers for Recommender Systems*. Position bias in LLM rankers; cited in the control and repeated-sampling modules.
 - Zhang, J. et al. (2025). *Verbalized Sampling*. The model states a probability per option; cited in `verbalised_sampling.py`.
 
-Source files: `backend/app/services/novelty/` (`__init__.py`, `banding.py`, `llm_curator.py`, `verbalised_sampling.py`, `repeated_sampling.py`, `embedding_distance.py`), `backend/app/services/llm_client.py`, `backend/simulation/results/Constraints_and_Novelty_Simulation_Report.pdf`.
+Source files: `backend/app/services/novelty/` (`__init__.py`, `banding.py`, `llm_curator.py`, `verbalised_sampling.py`, `repeated_sampling.py`, `embedding_distance.py`), `backend/app/services/llm_client.py`, `archive/simulation/results/Constraints_and_Novelty_Simulation_Report.pdf` (archived).

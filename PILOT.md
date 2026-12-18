@@ -2,6 +2,8 @@
 
 This file is the single source for the user study protocol; other documents link here. The study has 5 testers. Each tester tries all four algorithms, one per round, in a rotated order, and rates every deck: 4 rounds × 9 cards = 36 rated cards per tester. Any project member can run sessions on their own computer. The research question is which algorithm produces the highest perceived novelty and serendipity. Use the same code revision, settings and fictional trip scenario across runs.
 
+**Status (Dec 2026): data collection is complete.** All five testers finished all four rounds, covering orders 1–4 with order 1 used twice. See [pilot-data/README.md](pilot-data/README.md). One deviation from this protocol: tester 1 (`A01`) ran on an earlier code revision with a 40-place pool, while testers 2–5 had 32 places.
+
 ## Setup for the project member or their agent
 
 1. Confirm everyone is using the same commit with `git rev-parse --short HEAD`. Copy `.env.example` to the root `.env` if needed. Add your own Groq and Gemini API keys directly to that file and keep it out of Git and chat. Use these settings:

@@ -1,6 +1,7 @@
 # Model evaluation (`eval/`)
 
-Checks the LLM pipeline against the targets in HANDOVER's "Checklist Before the Study",
+Checks the LLM pipeline against the system and validity KPI targets in the planning document
+(`Planning Documents/GenAI.pdf`, section 5: C1 ≥ 95%, C2 p95 ≤ 10 s, B3 ≥ 85%),
 and compares models (Groq cloud vs local Ollama Qwen 1.7B / 4B).
 
 ## Commands
@@ -53,7 +54,7 @@ say nothing about a model.
 **Interpreter (B3)**: `interpreter_cases.json` holds 16 labelled requests (DRAFT labels, please review).
 - B3 field accuracy = correct fields / total fields (10 fields per request, `constraint_count` excluded).
   A failed call counts all 10 fields as wrong; `successful calls only` leaves failed calls out.
-  Target >= 0.85 (HANDOVER: below about 85%, use the 4B model or Groq).
+  Target >= 0.85 (planning document: below about 85%, use a bigger model or Groq).
 - Per-field accuracy shows where a model struggles.
 - Matching: destination and dates must contain every word of the label; activity_type, travel_style
   and extra_wishes match if either side's words contain the other's; numbers within 10% (min 0.5);
@@ -93,6 +94,7 @@ output, pick counts per place and per-place typicality/frequency for further ana
 ## Files
 
 - `run_eval.py`: CLI and the three suites
+- `compare_algos.py`: runs all four strategies on one request and prints the places each picks with their scores, side by side (`python -m eval.compare_algos --help`)
 - `metrics.py`: field matching, statistics, CALL_LOG aggregation (no app imports)
 - `fake_llm.py`: offline client for `--fake`
 - `interpreter_cases.json`: labelled requests (draft)

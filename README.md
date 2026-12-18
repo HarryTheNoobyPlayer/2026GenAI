@@ -46,7 +46,7 @@ The algorithm is never shown to testers. It is set with `NOVELTY_STRATEGY` in `.
 | Keep rate | Right swipes ÷ all swipes, per algorithm and novelty level |
 | Serendipity rate | Share of cards rated 4+ on both appeal and surprise |
 | Algorithm comparison | Keep rate, mean surprise, serendipity rate and the survey answers, side by side per algorithm |
-| Constraint compliance | No card breaks the trip's hard rules |
+| Constraint compliance | No card breaks the trip's hard rules. Enforced by the filter and the Google check; not computed as a separate number |
 | Novelty check | Spearman correlation between an algorithm's novelty score and how surprised users actually were |
 
 ## Admin panel
@@ -81,6 +81,10 @@ backend/                        FastAPI + Uvicorn, Python 3.14
       novelty/                  The four algorithms + banding.py (scores → low/medium/high)
   eval/                         Model evaluation script (see eval/README.md)
   tests/                        Offline tests (no network or API keys)
+pilot-data/                     User-study exports and round logs (see pilot-data/README.md)
+archive/                        Archived work not used in the report (see archive/README.md)
+PILOT.md                        User-study protocol
+NOVELTY_ALGORITHMS.md           How the four novelty algorithms are implemented
 ```
 
 ## Running locally

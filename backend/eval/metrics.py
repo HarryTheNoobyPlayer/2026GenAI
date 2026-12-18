@@ -16,11 +16,11 @@ from typing import Any, Iterable
 import numpy as np
 from scipy import stats as sps
 
-# ── Targets (HANDOVER "Checklist Before the Study") ──────────────────────────
+# ── Targets (planning document, section 5 KPIs) ──────────────────────────
 
 C1_TARGET = 0.95       # first-try valid rate, per caller
 C2_TARGET_S = 10.0     # p95 latency in seconds
-B3_TARGET = 0.85       # interpreter field accuracy (HANDOVER "Week 1 test": below ~85% -> bigger model)
+B3_TARGET = 0.85       # interpreter field accuracy (planning document "week 1 test": below ~85% -> bigger model)
 
 # ── B3: interpreter field matching ───────────────────────────────────────────
 

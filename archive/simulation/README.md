@@ -1,5 +1,10 @@
 # Constraint-ladder simulation (`simulation/`)
 
+> **Archived (Dec 2026).** This simulation is incomplete: repeated sampling was never fully
+> run, and the design predates the final within-subjects study. Niek, who was in charge of it,
+> has left the team. It is not used in the report. See [../README.md](../README.md). The
+> commands below assume the folder is at `backend/simulation/`; move it back there to run them.
+
 **Question:** how does the number of constraints a traveller states change the novelty
 of the deck each of the four novelty algorithms deals?
 
