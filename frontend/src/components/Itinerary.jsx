@@ -40,6 +40,13 @@ export default function Itinerary({ itinerary, onRestart }) {
       <button className="btn-primary" onClick={onRestart}>
         Plan another trip
       </button>
+
+      <p className="osm-attribution">
+        Place data ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          OpenStreetMap contributors
+        </a>
+      </p>
     </div>
   )
 }

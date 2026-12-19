@@ -158,6 +158,17 @@ export default function SwipeDeck({ sessionId, cards, onDone }) {
           <div className="card-tags">
             {current.tags.map((t) => <span key={t} className="tag">{t}</span>)}
           </div>
+          <p className="osm-attribution">
+            Place data ©{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              OpenStreetMap contributors
+            </a>
+          </p>
         </div>
       </div>
 

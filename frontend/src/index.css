@@ -593,6 +593,17 @@ body {
   text-decoration-color: #E8A07C;
 }
 
+.osm-attribution {
+  font-size: 0.7rem;
+  color: var(--slate);
+}
+
+.osm-attribution a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .card-tags {
   display: flex;
   flex-wrap: wrap;
