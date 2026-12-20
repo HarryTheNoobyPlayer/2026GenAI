@@ -251,9 +251,7 @@ Steven: [TODO] -->
 
 **Steven:** [TODO]
 
-**Iwan:** I used Codex throughout development and the pilot. At the start, it helped me clarify what the project required and trace how the React frontend, Python backend and external APIs fit together. I used it to get the app running locally and diagnose why repeated sampling stalled when Groq rate-limited the requests. Codex helped configure the app to send one request at a time and extend the browser timeout so a deck could finish loading.
-
-Codex also helped me put the survey methodology into practice. We drafted a runbook with a shared trip prompt and rotated the four algorithms to reduce order effects. It helped organise the exported ratings by linking each participant’s four rounds through their session IDs. When analysing the pilot, I used Codex to calculate rating summaries, draft parts of the report and compare the saved trip profiles with the protocol. That comparison showed that one participant’s activity filter varied between rounds even though the protocol specified a common filter.
+**Iwan:** I used Codex throughout development and the pilot. I used it to diagnose why repeated sampling stalled when Groq rate-limited the requests. Codex also helped me put the survey methodology into practice. We drafted a runbook with a shared trip prompt and rotated the four algorithms to reduce order effects. It helped organise the exported ratings by linking each participant’s four rounds through their session IDs. When analysing the pilot, I used Codex to calculate rating summaries, draft parts of the report and compare the saved trip profiles with the protocol.
 
 ---
 
