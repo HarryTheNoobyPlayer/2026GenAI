@@ -1,7 +1,7 @@
 # Swipe to Discover: Comparing Novelty Algorithms for AI-Curated Travel Recommendations
 
 *Iwan · Owen · Steven — 4036GENAIY 2026–27 S1 — Research Project Report*
-*Repository: [URL]*
+*Repository: [2026GenAI](https://github.com/HarryTheNoobyPlayer/2026GenAI)*
 
 <!--
 HOW TO USE THIS SKELETON
@@ -18,23 +18,24 @@ HOW TO USE THIS SKELETON
 -->
 
 ## Abstract
-<!-- Iwan · ~100 words · write LAST.
-Problem, tool, the four algorithms, study (5 testers × 4 rounds, Amsterdam), headline result, one-line takeaway. -->
 
-[TODO]
+Travel recommendations can repeat places a visitor already knows. *Swipe to Discover* mixes familiar and unusual suggestions in a swipeable deck. Five participants each reviewed nine Amsterdam museum recommendations from four methods, yielding 180 card judgements. Verbalised sampling received the highest mean deck novelty rating (3.8/5), followed by repeated sampling (3.4), embedding distance (3.2) and direct LLM selection (2.6). Direct LLM selection received the highest mean serendipity rating (3.6/5). It produced 13 cards rated highly for both appeal and surprise, just one more than verbalised sampling. In this pilot, the preferred method depended on the outcome.
 
 ---
 
 ## 1. Project Aims (a)
-<!-- Iwan · ~350 words
-a.i  Problem: travel recommenders and LLMs drift to the same famous places.
-a.ii Creative activity: exploratory trip ideation / discovering places (stage: ideation → refinement).
-a.iii Persona: who we help (detailed persona, needs).
-a.iv How the tool supports creativity: exploration support; swipes as low-effort judgement; deliberate novelty mix.
-End with the research question:
-"Which novelty algorithm produces the highest user-perceived novelty and serendipity in AI-curated travel recommendations?" -->
 
-[TODO]
+A traveller who asks for Amsterdam museums may already know the Anne Frank House. Asking for “hidden gems” still leaves a travel recommender or a large language model (LLM) to guess what will feel new to that person. Popular places are often prominent in recommendation data (Rahmani et al., 2022). Even a list of excellent suggestions can therefore leave a traveller with few new ideas.
+
+We designed *Swipe to Discover* for the stage between choosing a destination and settling on an itinerary. Consider Noor, a fictional repeat visitor to Amsterdam. She has three days, a bicycle and €100 a day for food and activities. She wants to stay within 4 km of the centre. On her last visit she saw the major sights. This time she wants to understand how residents lived, but she knows few museum names and has no particular collection in mind.
+
+Noor's creative task is to find a theme for her trip and refine it as she discovers places. A suggestion such as the Houseboat Museum could prompt a question she had never thought to search for. How does living on water change the routines of a household? She might then look for other homes to compare or decide that this one visit is enough. An unfamiliar gallery might surprise her just as much while giving her little reason to visit.
+
+The tool supports this process by turning a short description into a profile that Noor can correct. It filters candidate places against her requirements and presents nine suggestions one at a time. Each deck includes three places at each predicted novelty level (low, medium and high). A familiar place gives her a point of comparison, while an unexpected one can change what she wants to explore. She can keep or skip each idea with a swipe before building an itinerary from her choices.
+
+We compare four ways of selecting that mix. We distinguish how new the suggestions feel from how often a surprise is also appealing. Our research question is:
+
+**Which novelty algorithm produces the highest user-perceived novelty and serendipity in AI-curated travel recommendations?**
 
 ---
 
@@ -79,11 +80,12 @@ OpenStreetMap data is used under ODbL 1.0 and credited in the application. Googl
 ### 2.3 Research literature (b.iii)
 
 #### 2.3.1 Creativity, the Wundt curve and constraints
-<!-- Iwan · ~200 words
-Wundt curve / inverted U (Berlyne; Saunders & Gero, 2001), computational creativity framing,
-constraints and creativity, why moderate novelty may be most appealing. -->
 
-[TODO]
+Why might a traveller prefer a moderately unfamiliar suggestion? The Wundt curve, associated with Berlyne’s work on aesthetics, describes an inverted-U relationship between stimulus intensity and pleasure (American Psychological Association, 2018). Applied to travel, a familiar suggestion may attract little attention, while a very unfamiliar one can be difficult to connect to the trip. Somewhere between the two, the traveller may recognise enough to become curious.
+
+Saunders and Gero (2001) model curiosity in a computational design agent that evaluates novelty against previous experience. This distinction matters for our system. A museum that a model rarely selects may be familiar to a local visitor. The algorithm estimates novelty, while the traveller judges the experience.
+
+Constraints also shape which ideas people explore. Their effects on creativity depend on the kind of restriction and how people respond to it (Acar et al., 2019). For Noor, limiting the search to nearby museums leaves room to explore different interpretations of everyday life. It also excludes ideas just beyond the radius. Mixing novelty levels within this smaller set lets us ask whether surprising suggestions retain their appeal. The inverted U is a design hypothesis here. A comparison of four mixed decks alone cannot establish the shape of the curve.
 
 #### 2.3.2 Novelty, serendipity and LLM bias
 <!-- Steven · ~250 words
@@ -165,24 +167,28 @@ The method is inexpensive and deterministic, but a pre-filtered pool compresses 
 ---
 
 ## 4. Study Method
-<!-- Iwan · ~300 words
-Within-subjects, 5 testers × 4 algorithms, balanced Latin square (note order 1 used twice: C01-P002),
-fixed Amsterdam prompt (PILOT.md), confirmed profile values, 9 cards per round,
-measures: swipe, appeal 1–5, surprise 1–5, already knew, end-of-round survey (overall serendipity, overall novelty).
-KPIs: A1 keep rate, A4 serendipity rate (appeal ≥ 4 and surprise ≥ 4), A5 by algorithm, B2 Spearman.
-Note A01 had a 40-place pool, the rest 32. Model: qwen/qwen3.8-27b on Groq, Overpass data, rank banding. -->
 
-[TODO]
+Five participants each tried all four algorithms in a supervised within-subjects pilot. We rotated direct LLM selection, verbalised sampling, repeated sampling and embedding distance using a four-order Williams design. Across the four orders, each method occupied each position once and followed every other method once.
+
+Each round began with the same fictional request:
+
+> I’m spending three days in Amsterdam and getting around by bike. I’m interested in small museums, especially places that tell stories about everyday life in the city. I’d like to stay within about 4 km of the city centre and spend up to €100 a day on food and activities.
+
+The protocol specified museums as the activity, cycling as context and the preference for small museums as an extra wish. All sessions used Overpass, Qwen (`qwen/qwen3.8-27b` via Groq). The three score-based methods ranked candidate places by predicted novelty and split them into thirds. The direct LLM baseline selected places for each novelty level by prompt.
+
+Each nine-card deck contained three low-novelty, three medium-novelty and three high-novelty cards. The app shuffled the cards and hid both the novelty labels and the method name. In every round, participants could use the “View on Google Maps” link on each card to explore unfamiliar places before rating them. For example, they could browse photos and reviews to get a sense of what a visit would be like. They swiped to keep or skip each card, rated appeal and surprise separately from 1 to 5 and indicated whether they knew the place before the pilot. They then rated overall novelty and serendipity from 1 to 5.
+
+We matched exports to the round logs by session ID, yielding 20 decks and 180 card judgements. We compared methods (A5) descriptively using the proportion of right swipes (A1), mean surprise and the proportion scoring at least 4 on both appeal and surprise (A4). Spearman’s rank correlation (B2) measures agreement between novelty scores and reported surprise. The direct LLM baseline assigns fixed band values, so its scores indicate band membership only.
 
 ---
 
 ## 5. Ethics
-<!-- Iwan · ~250 words
-Consent (verbal, voluntary), privacy (record numbers, fictional prompt, no personal data stored),
-data retention, bias (popularity bias, OSM coverage, English-name filter, Google ratings threshold),
-attribution (OSM ODbL — see 2.2, Google terms, model licences), AI declaration (see Appendix A). -->
 
-[TODO]
+The pilot protocol called for verbal agreement before participation. We explained that taking part was voluntary and that the app would store swipes and ratings. Participants knew that the recommendation method changed between rounds. Keeping method names hidden reduced the chance that expectations about a particular algorithm would influence ratings.
+
+The study used role-play. Participants imagined spending three days cycling around Amsterdam and visiting small museums about everyday life in the city. They judged suggestions from that traveller’s perspective, taking the stated budget and travel radius into account. This let them keep their own plans and finances private. For the familiarity question, they drew on their own experience and indicated whether they knew each place before the pilot.
+
+To protect participants’ privacy, the protocol required facilitators to keep names, ages, genders, contact details and other personal details out of the survey. Record numbers linked each participant’s four rounds without a list connecting those numbers to identities.
 
 ---
 
@@ -230,33 +236,38 @@ shared pool → 24–25 distinct places per tester); what we'd do differently. -
 <!-- Steven · part of ~200 words
 More testers/cities, adaptive bandit, Pareto frontier, larger/unfiltered pools for embeddings.
 Include ONE sentence: the constraint-ladder simulation (archive/simulation/) is unfinished and left for future work.
-NB: it is in archive/simulation/, not backend/simulation/. -->
+NB: it is in archive/simulation/, not backend/simulation/.
+
+Idea from Iwan for Steven: the itinerary generated after swiping was a secondary feature outside the pilot evaluation.
+Future work could ask travellers to draft their own itinerary first, then study whether the tool helps them discover alternatives and revise their plans. -->
 
 [TODO]
 
 ### 7.3 Use of generative AI in development (e.iii)
 <!-- Each member ~50 words; Iwan merges into one section (~50 words of linking).
-Steven: [TODO]
-Iwan: [TODO] -->
+Steven: [TODO] -->
 
 **Owen** [DRAFT — replace with your own experience]: An AI coding assistant was used to scaffold the React screens and swipe animations and to explain the external APIs. It was most effective for routine code and least reliable where real data was involved: it suggested OpenStreetMap tags and API fields that did not exist, so every integration had to be checked against actual responses. Small, reviewed changes proved more reliable than large generated ones.
 
 **Steven:** [TODO]
 
-**Iwan:** [TODO]
+**Iwan:** I used Codex throughout development and the pilot. At the start, it helped me clarify what the project required and trace how the React frontend, Python backend and external APIs fit together. I used it to get the app running locally and diagnose why repeated sampling stalled when Groq rate-limited the requests. Codex helped configure the app to send one request at a time and extend the browser timeout so a deck could finish loading.
+
+Codex also helped me put the survey methodology into practice. We drafted a runbook with a shared trip prompt and rotated the four algorithms to reduce order effects. It helped organise the exported ratings by linking each participant’s four rounds through their session IDs. When analysing the pilot, I used Codex to calculate rating summaries, draft parts of the report and compare the saved trip profiles with the protocol. That comparison showed that one participant’s activity filter varied between rounds even though the protocol specified a common filter.
 
 ---
 
 ## 8. Conclusion
-<!-- Iwan · write LAST · short: answer to the RQ, main caveat, contribution. -->
 
-[TODO]
+Verbalised sampling produced the highest perceived novelty in our Amsterdam pilot. Direct LLM selection led on both measures of serendipity, although its advantage over verbalised sampling was small (3.6 versus 3.4 for whole decks and 13 versus 12 qualifying cards out of 45 per method). Each participant saw only 24 or 25 distinct places across 36 cards, so earlier rounds could have affected later surprise ratings. With five participants and one scenario, we cannot establish a general winner. The pilot shows why travel discovery tools should evaluate perceived novelty and appealing surprises separately.
 
 ---
 
 ## References
 <!-- Everyone adds their sources here, alphabetical, author-year. -->
 
+- Acar, O. A., Tarakci, M., & van Knippenberg, D. (2019). Creativity and innovation under constraints: A cross-disciplinary integrative review. *Journal of Management*, 45(1), 96–121. https://doi.org/10.1177/0149206318805832
+- American Psychological Association. (2018). Wundt curve. *APA Dictionary of Psychology*. https://dictionary.apa.org/wundt-curve
 - Basu, S., & Savani, K. (2019). Choosing among options presented sequentially or simultaneously. *Current Directions in Psychological Science*, 28(1), 97–101. https://doi.org/10.1177/0963721418806646
 - Blomstervik, I. H., & Olsen, S. O. (2022). Progress on novelty in tourism: An integration of personality, attitudinal and emotional theoretical foundations. *Tourism Management*, 93, 104574. https://doi.org/10.1016/j.tourman.2022.104574
 - Bollen, D., Knijnenburg, B. P., Willemsen, M. C., & Graus, M. (2010). Understanding choice overload in recommender systems. *Proceedings of the 4th ACM Conference on Recommender Systems (RecSys '10)*, 63–70. https://doi.org/10.1145/1864708.1864724
@@ -267,18 +278,21 @@ Iwan: [TODO] -->
 - Mogilner, C., Shiv, B., & Iyengar, S. S. (2013). Eternal quest for the best: Sequential (vs. simultaneous) option presentation undermines choice commitment. *Journal of Consumer Research*, 39(6), 1300–1312. https://doi.org/10.1086/668534
 - OpenStreetMap contributors. OpenStreetMap, ODbL 1.0. https://www.openstreetmap.org/copyright
 - Rahmani, H. A., Deldjoo, Y., Tourani, A., & Naghiaei, M. (2022). The unfairness of active users and popularity bias in point-of-interest recommendation. In *Advances in Bias and Fairness in Information Retrieval (BIAS 2022)*, Communications in Computer and Information Science, Springer, 56–68. https://doi.org/10.1007/978-3-031-09316-6_6
+- Saunders, R., & Gero, J. S. (2001). Designing for interest and novelty: Motivating design agents. https://johngero.com/publications/2001/SaundersGeroCAADF01.pdf
 - Scheibehenne, B., Greifeneder, R., & Todd, P. M. (2010). Can there ever be too many options? A meta-analytic review of choice overload. *Journal of Consumer Research*, 37(3), 409–425. https://doi.org/10.1086/651235
 - Sparling, E. I., & Sen, S. (2011). Rating: How difficult is it? *Proceedings of the 5th ACM Conference on Recommender Systems (RecSys '11)*, 149–156. https://doi.org/10.1145/2043932.2043961
 - Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., & Su, Y. (2024). TravelPlanner: A benchmark for real-world planning with language agents. *Proceedings of the 41st International Conference on Machine Learning (ICML)*. https://arxiv.org/abs/2402.01622
 
-[TODO: Steven's and Iwan's references]
+[TODO: Steven's references]
 
 ---
 
 ## Appendix A — Generative AI declaration
 <!-- Iwan collects: which tools each member used, for what (code, writing, analysis), and how outputs were checked. -->
 
-[TODO]
+Iwan used OpenAI Codex to draft sections 1, 2.3.1, 4 and 5, the abstract and conclusion, and to assist with literature searches and descriptive analysis. Codex matched session IDs against the round logs, counted each card position once per session and compared the metric definitions with the backend implementation.
+
+[TODO: Add each member’s development tools, uses and human verification steps. Confirm the final figures against Section 6.2.]
 
 ## Appendix B — Study prompt and protocol
 <!-- Optional: fixed prompt from PILOT.md, Latin-square order table. -->
