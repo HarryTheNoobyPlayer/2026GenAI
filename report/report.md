@@ -25,7 +25,7 @@ Travel recommendations can repeat places a visitor already knows. *Swipe to Disc
 
 ## 1. Project Aims (a)
 
-A traveller who asks for Amsterdam museums may already know the Anne Frank House. Asking for “hidden gems” still leaves a travel recommender or a large language model (LLM) to guess what will feel new to that person. Popular places are often prominent in recommendation data (Rahmani et al., 2022). Even a list of excellent suggestions can therefore leave a traveller with few new ideas.
+A traveller who asks for Amsterdam museums may already know the Anne Frank House. Asking for “hidden gems” still leaves a travel recommender or a large language model (LLM) to guess what will feel new to that person. Travel recommendation algorithms often favour popular attractions over lesser-known alternatives (Rahmani et al., 2022). Even a list of excellent suggestions can therefore leave a traveller with few new ideas.
 
 We designed *Swipe to Discover* for the stage between choosing a destination and settling on an itinerary. Consider Noor, a fictional repeat visitor to Amsterdam. She has three days, a bicycle and €100 a day for food and activities. She wants to stay within 4 km of the centre. On her last visit she saw the major sights. This time she wants to understand how residents lived, but she knows few museum names and has no particular collection in mind.
 
@@ -170,13 +170,15 @@ The method is inexpensive and deterministic, but a pre-filtered pool compresses 
 
 Five participants each tried all four algorithms in a supervised within-subjects pilot. We rotated direct LLM selection, verbalised sampling, repeated sampling and embedding distance using a four-order Williams design. Across the four orders, each method occupied each position once and followed every other method once.
 
-Each round began with the same fictional request:
+In each round, participants role-played the traveller who made the following request:
 
 > I’m spending three days in Amsterdam and getting around by bike. I’m interested in small museums, especially places that tell stories about everyday life in the city. I’d like to stay within about 4 km of the city centre and spend up to €100 a day on food and activities.
 
+Participants judged each suggestion from the traveller’s perspective, taking the stated budget and travel radius into account. For the familiarity question, they drew on their own experience and reported whether they knew the place before the pilot.
+
 The protocol specified museums as the activity, cycling as context and the preference for small museums as an extra wish. All sessions used Overpass, Qwen (`qwen/qwen3.8-27b` via Groq). The three score-based methods ranked candidate places by predicted novelty and split them into thirds. The direct LLM baseline selected places for each novelty level by prompt.
 
-Each nine-card deck contained three low-novelty, three medium-novelty and three high-novelty cards. The app shuffled the cards and hid both the novelty labels and the method name. In every round, participants could use the “View on Google Maps” link on each card to explore unfamiliar places before rating them. For example, they could browse photos and reviews to get a sense of what a visit would be like. They swiped to keep or skip each card, rated appeal and surprise separately from 1 to 5 and indicated whether they knew the place before the pilot. They then rated overall novelty and serendipity from 1 to 5.
+Each nine-card deck contained three low-novelty, three medium-novelty and three high-novelty cards. The app shuffled the cards and hid both the novelty labels and the method name. In every round, participants could use the “View on Google Maps” link on each card to explore unfamiliar places before rating them. For example, they could browse photos and reviews to get a sense of what a visit would be like. They swiped to keep or skip each card, rated appeal and surprise separately from 1 to 5 and answered the familiarity question. They then rated overall novelty and serendipity from 1 to 5.
 
 We matched exports to the round logs by session ID, yielding 20 decks and 180 card judgements. We compared methods (A5) descriptively using the proportion of right swipes (A1), mean surprise and the proportion scoring at least 4 on both appeal and surprise (A4). Spearman’s rank correlation (B2) measures agreement between novelty scores and reported surprise. The direct LLM baseline assigns fixed band values, so its scores indicate band membership only.
 
@@ -186,9 +188,7 @@ We matched exports to the round logs by session ID, yielding 20 decks and 180 ca
 
 The pilot protocol called for verbal agreement before participation. We explained that taking part was voluntary and that the app would store swipes and ratings. Participants knew that the recommendation method changed between rounds. Keeping method names hidden reduced the chance that expectations about a particular algorithm would influence ratings.
 
-The study used role-play. Participants imagined spending three days cycling around Amsterdam and visiting small museums about everyday life in the city. They judged suggestions from that traveller’s perspective, taking the stated budget and travel radius into account. This let them keep their own plans and finances private. For the familiarity question, they drew on their own experience and indicated whether they knew each place before the pilot.
-
-To protect participants’ privacy, the protocol required facilitators to keep names, ages, genders, contact details and other personal details out of the survey. Record numbers linked each participant’s four rounds without a list connecting those numbers to identities.
+Using a fictional request allowed participants to keep their own travel plans and finances private. To protect participants’ privacy, the protocol required facilitators to keep names, ages, genders, contact details and other personal details out of the survey. Record numbers linked each participant’s four rounds without a list connecting those numbers to identities.
 
 ---
 
