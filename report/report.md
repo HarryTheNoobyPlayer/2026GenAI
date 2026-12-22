@@ -88,13 +88,14 @@ Saunders and Gero (2001) model curiosity in a computational design agent that ev
 Constraints also shape which ideas people explore. Their effects on creativity depend on the kind of restriction and how people respond to it (Acar et al., 2019). For Noor, limiting the search to nearby museums leaves room to explore different interpretations of everyday life. It also excludes ideas just beyond the radius. Mixing novelty levels within this smaller set lets us ask whether surprising suggestions retain their appeal. The inverted U is a design hypothesis here. A comparison of four mixed decks alone cannot establish the shape of the curve.
 
 #### 2.3.2 Novelty, serendipity and LLM bias
-<!-- Steven · ~250 words
-Serendipity in recommenders (Kotkov et al., 2016; "What Is Serendipity?" 2025),
-LLM popularity/position bias (Hou et al., 2023; Tool4POI 2025), mode collapse and verbalised sampling
-(Zhang et al., 2025), homogenisation (Doshi & Hauser, 2024), LLM-judge vs human ratings
-(Tokutake & Okamoto, 2024; Kang et al., 2025). -->
+<!-- Steven -->
+Kaminskas and Bridge (2016) review how recommender systems measure novelty. One way to define it is whether the user already knows the suggested item. Kotkov et al. (2016) compare definitions of serendipity and identify novelty, unexpectedness and relevance as recurring ideas. In this project, we use serendipity to mean finding something unexpected that the traveller would like to explore.
 
-[TODO]
+Someone looking for small museums in Amsterdam might come across a local history museum they have never heard of and still find it an obvious suggestion. The Houseboat Museum might surprise them. If they have little interest in life on the canals, they might still skip it. If the idea makes them curious enough to visit, we would count that as a serendipitous discovery.
+
+An LLM can also have biases when choosing what to recommend. Hou et al. (2024) tested LLMs as rankers and found that their choices were influenced by how popular the items were and by their position in the prompt. Zhang et al. (2025) found that a preference for familiar responses in training feedback can make model outputs less varied. In our case, recommending the obvious museums tells us little about what a particular traveller would find surprising.
+
+That is why we asked participants three separate questions about each place. Did they already know it? How surprising was it? How much did it appeal to them? We counted a place as an appealing surprise when both its appeal and surprise ratings were at least 4 out of 5.
 
 ### 2.4 Design choices
 <!-- Owen -->
@@ -134,23 +135,19 @@ The system consists of a FastAPI backend in Python and a React frontend built wi
 *Itinerary.* The LLM arranges the kept places into a timed, day-by-day schedule; a response that includes a place the user did not keep is rejected and regenerated (Figure 4).
 
 ### 3.3 Novelty algorithms (c.iii)
-<!-- Steven · ~350 words (+ Owen ~100 for 3.3.4)
-Shared interface (curate / novelty_scores), same pool for all, shuffled + coded candidates. -->
+All four methods operate at the curation stage on the filtered pool of up to 40 candidates. The control implements the selection interface `curate()`, while the other methods also implement `novelty_scores()` to score the full pool before selection. Before each LLM call the app shuffles the candidates and gives them short identifiers. The app maps validated identifiers back to the original places.
 
 #### 3.3.1 LLM control (`llm`)
-<!-- Steven: picks per level, nominal scores 0.2 / 0.5 / 0.8 -->
-
-[TODO]
+<!-- Steven -->
+The control tests direct prompting. It makes one call per band and asks the model for popular picks, pleasant surprises or unusual places. The model sees the trip profile and each candidate's name and category. Picks from earlier calls are removed before the next call so every card in the deck is unique. The app logs 0.2, 0.5 and 0.8 for the low, medium and high bands respectively. Those values encode the requested band.
 
 #### 3.3.2 Verbalised sampling
-<!-- Steven: typicality per place, novelty = 1 − typicality -->
-
-[TODO]
+<!-- Steven -->
+In one call, the model estimates the probability that each candidate would appear in a typical top-ten list for this traveller. It receives names, categories, short descriptions and tags. Each answer is checked for a known identifier and a typicality value from 0 to 1. The novelty score is one minus that value. These are separate estimates of inclusion for each place. The study checks how well the resulting ranks align with human surprise.
 
 #### 3.3.3 Repeated sampling
-<!-- Steven: N = 10 runs in the study, novelty = 1 − pick frequency -->
-
-[TODO]
+<!-- Steven -->
+Repeated sampling estimates typicality from the model's choices. The pilot requests ten runs of a prompt asking for suitable places, with a fresh shuffle each time. Each run selects up to ten places, capped at one third of the pool rounded down. Novelty is one minus the fraction of successful runs that selected the place. Places that are never chosen all score 1.0, so ties can be common with ten runs. The calls were run sequentially after early pilot attempts hit provider rate limits.
 
 #### 3.3.4 Embedding distance
 <!-- Owen -->
@@ -160,9 +157,9 @@ Embedding distance is the only algorithm that does not call an LLM. Each place i
 The method is inexpensive and deterministic, but a pre-filtered pool compresses its scores. In the pilot study all places were museums, and the 45 cards dealt by this algorithm scored between 0.357 and 0.419, so differences of about 0.03 determined the band. Semantic distance is also not equivalent to surprise: Oude Kerk, which one participant already knew, was placed in the high band.
 
 #### 3.3.5 Banding and the mixed deck
-<!-- Steven: rank banding into thirds, 3 low + 3 medium + 3 high, shuffled, level hidden -->
+<!-- Steven -->
 
-[TODO]
+For each score-based method, we sort the places from lowest to highest novelty score and split them into three roughly equal groups. For example, with 30 places, the first 10 go in the low band, the next 10 in the medium band and the last 10 in the high band. We randomly pick three places from each band, then shuffle all nine cards so users see them in a mixed order.
 
 ---
 
@@ -213,35 +210,48 @@ The three LLM-based algorithms agree on the familiar end of the scale, placing w
 [FIG 1] Profile confirmation for the study prompt · [FIG 2] Swipe card · [FIG 3] Rating screen · [FIG 4] Generated itinerary · [FIG 5] Administration panel: novelty preview of one pool under two algorithms
 
 ### 6.2 User study results
-<!-- Steven · ~300 words · tables and figures
-Per-algorithm: keep rate (A1), mean appeal, mean surprise, serendipity rate (A4), "already knew" rate,
-survey means, Spearman novelty_score vs surprise (B2), keep rate by band.
-n = 5 testers: report descriptively; state that differences are not significance-tested / underpowered.
-Use the dataviz skill or matplotlib for figures; save to report/figures/. -->
+<!-- Steven -->
+Five participants each completed four decks, giving 20 decks and 180 card ratings. Each method had five deck ratings and 45 card ratings. The results are descriptive.
 
-[TODO]
+**Table 4.** Card and deck outcomes by algorithm. Card rates use 45 cards per method. All mean ratings use a 1–5 scale.
+
+| Method | Kept (A1) | Appeal | Surprise | Appeal and surprise ≥4 (A4) | Already knew | Deck novelty | Deck serendipity |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct LLM | 60.0% | 3.69 | 2.96 | 28.9% (13) | 17.8% | 2.6 | 3.6 |
+| Verbalised sampling | 60.0% | 3.09 | 3.31 | 26.7% (12) | 20.0% | 3.8 | 3.4 |
+| Repeated sampling | 55.6% | 3.04 | 3.22 | 17.8% (8) | 20.0% | 3.4 | 3.2 |
+| Embedding distance | 44.4% | 2.87 | 3.13 | 15.6% (7) | 13.3% | 3.2 | 2.8 |
+
+Verbalised sampling had the highest mean deck novelty (3.8/5) and card surprise (3.31/5). The direct LLM had the highest mean deck serendipity (3.6/5) and the most cards rated at least 4/5 for both appeal and surprise (13 of 45, compared with 12 for verbalised sampling).
+
+![Individual and mean deck ratings for perceived novelty and serendipity, by recommendation method.](figures/fig6_pilot-deck-ratings.png)
+
+**Figure 6.** Each circle shows one participant's response. Diamonds mark the mean. Equal ratings are stacked vertically.
+
+**Table 5.** Right swipes by novelty band (15 cards per band per method) and pooled Spearman correlation between score and surprise (B2).
+
+| Method | Low | Medium | High | Spearman ρ |
+|---|---:|---:|---:|---:|
+| Direct LLM | 9/15 | 11/15 | 7/15 | — |
+| Verbalised sampling | 10/15 | 12/15 | 5/15 | 0.54 |
+| Repeated sampling | 9/15 | 8/15 | 8/15 | 0.44 |
+| Embedding distance | 8/15 | 5/15 | 7/15 | −0.12 |
+
+The direct LLM scores encode band membership, so they were excluded from the score–surprise correlation (B2).
 
 ---
 
 ## 7. Reflection and Future Work (e)
 
 ### 7.1 Reflection (e.i)
-<!-- Steven · part of ~200 words
-What worked, what didn't, against the aims; achievements; limitations (small n, one city, one activity,
-shared pool → 24–25 distinct places per tester); what we'd do differently. -->
+<!-- Steven -->
+The prototype let travellers browse several plausible directions for a trip and choose ideas to carry into an itinerary. The pilot showed that the choice of curator mattered to what participants found novel and appealing. Its scope was narrow, with five participants and one museum scenario. Participants saw only 24 or 25 distinct places across 36 cards, so earlier rounds could have affected surprise later on. Two participants reported fatigue, one order was used twice, and one participant's profile wording varied slightly between rounds. In a repeat study we would lock the confirmed profile across rounds and record repeat exposures and lookup behaviour consistently.
 
-[TODO]
+The app asked participants to rate the deck before showing them the full itinerary. After we discussed the pilot results with our professor, we realised it would make more sense to show participants the itinerary before asking how satisfied they were with the overall trip. They could then judge how well their choices worked together as a plan.
 
 ### 7.2 Future work (e.ii)
-<!-- Steven · part of ~200 words
-More testers/cities, adaptive bandit, Pareto frontier, larger/unfiltered pools for embeddings.
-Include ONE sentence: the constraint-ladder simulation (archive/simulation/) is unfinished and left for future work.
-NB: it is in archive/simulation/, not backend/simulation/.
-
-Idea from Iwan for Steven: the itinerary generated after swiping was a secondary feature outside the pilot evaluation.
-Future work could ask travellers to draft their own itinerary first, then study whether the tool helps them discover alternatives and revise their plans. -->
-
-[TODO]
+<!-- Steven -->
+A larger study could balance the four orders and let participants choose a city they want to explore. We could give them an open-ended task and let them describe their own interests in the app. This would let us ask whether the suggestions fit those interests and whether participants discovered something they wanted to explore further. With a larger pool of eligible places, we could also compare novelty-only curation with a method that considers predicted appeal alongside novelty. To see whether the suggestions change people's plans, we could ask participants to draft an itinerary first and see which stops they revise. The unfinished constraint-ladder simulation, originally developed for an earlier evaluation design, is archived in `archive/simulation/` for future work.
 
 ### 7.3 Use of generative AI in development (e.iii)
 <!-- Each member ~50 words; Iwan merges into one section (~50 words of linking).
@@ -249,7 +259,9 @@ Steven: [TODO] -->
 
 **Owen** [DRAFT — replace with your own experience]: An AI coding assistant was used to scaffold the React screens and swipe animations and to explain the external APIs. It was most effective for routine code and least reliable where real data was involved: it suggested OpenStreetMap tags and API fields that did not exist, so every integration had to be checked against actual responses. Small, reviewed changes proved more reliable than large generated ones.
 
-**Steven:** [TODO]
+<!-- Steven -->
+
+**Steven:** We used Claude Code to generate the admin panel. During testing, the panel let us switch between sampling methods and check which method had produced each deck. We also used Claude to help debug the app and write code comments.
 
 **Iwan:** I used Codex throughout development and the pilot. I used it to diagnose why repeated sampling stalled when Groq rate-limited the requests. Codex also helped me put the survey methodology into practice. We drafted a runbook with a shared trip prompt and rotated the four algorithms to reduce order effects. It helped organise the exported ratings by linking each participant’s four rounds through their session IDs. When analysing the pilot, I used Codex to calculate rating summaries, draft parts of the report and compare the saved trip profiles with the protocol.
 
@@ -270,7 +282,10 @@ Verbalised sampling produced the highest perceived novelty in our Amsterdam pilo
 - Blomstervik, I. H., & Olsen, S. O. (2022). Progress on novelty in tourism: An integration of personality, attitudinal and emotional theoretical foundations. *Tourism Management*, 93, 104574. https://doi.org/10.1016/j.tourman.2022.104574
 - Bollen, D., Knijnenburg, B. P., Willemsen, M. C., & Graus, M. (2010). Understanding choice overload in recommender systems. *Proceedings of the 4th ACM Conference on Recommender Systems (RecSys '10)*, 63–70. https://doi.org/10.1145/1864708.1864724
 - Google (2026). Places API policies and attributions. https://developers.google.com/maps/documentation/places/web-service/policies (accessed 19 Dec 2026)
+- Hou, Y., Zhang, J., Lin, Z., Lu, H., Xie, R., McAuley, J., & Zhao, W. X. (2024). Large language models are zero-shot rankers for recommender systems. *Advances in Information Retrieval (ECIR 2024)*, 364–381. https://arxiv.org/abs/2305.08845
+- Kaminskas, M., & Bridge, D. (2016). Diversity, serendipity, novelty, and coverage: A survey and empirical analysis of beyond-accuracy objectives in recommender systems. *ACM Transactions on Interactive Intelligent Systems*, 7(1), Article 2. https://doi.org/10.1145/2926720
 - Kluver, D., Nguyen, T. T., Ekstrand, M., Sen, S., & Riedl, J. (2012). How many bits per rating? *Proceedings of the 6th ACM Conference on Recommender Systems (RecSys '12)*, 99–106. https://doi.org/10.1145/2365952.2365974
+- Kotkov, D., Wang, S., & Veijalainen, J. (2016). A survey of serendipity in recommender systems. *Knowledge-Based Systems*, 111, 180–192. https://doi.org/10.1016/j.knosys.2016.08.014
 - Merinov, P., & Ricci, F. (2024). Positive-sum impact of multistakeholder recommender systems for urban tourism promotion and user utility. *Proceedings of the 18th ACM Conference on Recommender Systems (RecSys '24)*, 939–944. https://doi.org/10.1145/3640457.3688173
 - Mitas, O., & Bastiaansen, M. (2018). Novelty: A mechanism of tourists' enjoyment. *Annals of Tourism Research*, 72, 98–108. https://doi.org/10.1016/j.annals.2018.07.002
 - Mogilner, C., Shiv, B., & Iyengar, S. S. (2013). Eternal quest for the best: Sequential (vs. simultaneous) option presentation undermines choice commitment. *Journal of Consumer Research*, 39(6), 1300–1312. https://doi.org/10.1086/668534
@@ -281,12 +296,13 @@ Verbalised sampling produced the highest perceived novelty in our Amsterdam pilo
 - Sparling, E. I., & Sen, S. (2011). Rating: How difficult is it? *Proceedings of the 5th ACM Conference on Recommender Systems (RecSys '11)*, 149–156. https://doi.org/10.1145/2043932.2043961
 - Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., & Su, Y. (2024). TravelPlanner: A benchmark for real-world planning with language agents. *Proceedings of the 41st International Conference on Machine Learning (ICML)*. https://arxiv.org/abs/2402.01622
 
-[TODO: Steven's references]
+- Zhang, J., Yu, S., Chong, D., Sicilia, A., Tomz, M. R., Manning, C. D., & Shi, W. (2025). Verbalized sampling: How to mitigate mode collapse and unlock LLM diversity. *arXiv*. https://arxiv.org/abs/2510.01171
 
 ---
 
 ## Appendix A — Generative AI declaration
 <!-- Iwan collects: which tools each member used, for what (code, writing, analysis), and how outputs were checked. -->
+Steven used Claude Code to generate the admin panel and used Claude to help debug the app and write code comments. The team used the panel to switch between and test the recommendation methods.
 
 Iwan used OpenAI Codex to draft sections 1, 2.3.1, 4 and 5, the abstract and conclusion, and to assist with literature searches and descriptive analysis. Codex matched session IDs against the round logs, counted each card position once per session and compared the metric definitions with the backend implementation.
 
