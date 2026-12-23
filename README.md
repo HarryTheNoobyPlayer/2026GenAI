@@ -87,7 +87,27 @@ PILOT.md                        User-study protocol
 NOVELTY_ALGORITHMS.md           How the four novelty algorithms are implemented
 ```
 
+## Installation
+
+Requirements: Python 3.14, Node.js and npm, and a Groq API key (free tier). A Google AI Studio key is needed for `embedding_distance`; a Google Places key is optional.
+
+```bash
+# From the project root
+cp .env.example .env             # then add your keys (see Configuration below)
+
+# Backend
+cd backend
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt   # Windows: .venv\Scripts\python
+
+# Frontend
+cd ../frontend
+npm ci
+```
+
 ## Running locally
+
+Start the backend and frontend in two terminals, then open http://localhost:5173.
 
 ```bash
 # Backend
@@ -123,3 +143,25 @@ Notes:
 - **Fonts:** Plus Jakarta Sans (UI), Fraunces (headings)
 - **Colours:** `#FFEED6` background · `#A5AF79` sage · `#E8A07C` terracotta · `#C2A68C` navbar · `#0f1b2d` navy
 - **Background:** four bouncing colour orbs (`#00E0BA` · `#91008D` · `#FF3483` · `#FFCF00`) that glow when they collide
+
+## Milestones
+
+| Date (2026) | Milestone |
+|---|---|
+| 19 Nov | First working app: React frontend, FastAPI backend, swipe deck, mock Amsterdam pool |
+| 26 Nov | LLM provider switch, verbalised and repeated sampling, evaluation suite, Overpass data source |
+| 27 Nov | Study instrumentation: rating step, admin panel, KPIs and CSV export |
+| 1 Dec | Research question refocused on comparing algorithms; embedding distance, end-of-session survey and runtime algorithm switch added |
+| 5 Dec | Pilot protocol written; tester 1 completes all four rounds |
+| 7 Dec | Google Places check moved before dealing, LLM activity matching, Google Maps links on cards |
+| 9 Dec | Final study design (5 testers × 4 rounds, balanced Latin square); technical write-up of the algorithms |
+| 14–15 Dec | Testers 2–5 complete all four rounds; data collection finished |
+| 19–23 Dec | Analysis and report |
+
+## Task allocation
+
+| Member | Implementation and study | Report |
+|---|---|---|
+| Owen | Initial app (frontend, backend, swipe deck); embedding distance and end-of-session survey; Google check before dealing, LLM activity matching, Maps links; OSM attribution; ran pilot site B | Background (existing systems, resources, design choices), implementation, embedding distance, example outputs |
+| Steven | LLM provider switch; verbalised and repeated sampling; evaluation suite; Overpass data source; study instrumentation and admin panel; runtime algorithm switch; ran pilot site C | Literature on novelty and serendipity, the other three algorithms and banding, user study results, reflection and future work |
+| Iwan | Pilot protocol (`PILOT.md`) and Latin-square design; deck-loading timeout; ran pilot site A; matched exports to round logs | Abstract, aims, literature on creativity, study method, ethics, conclusion, AI declaration |
